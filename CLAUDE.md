@@ -43,7 +43,8 @@ index.js                     SDK wiring only: createApp(gladys, { bridge, store 
 src/app.js                   every handler, the one-minute tick, the publications
 src/bridge.js                spawns python/bridge.py: one process at a time, timeout, minimal env
 python/bridge.py             fetch / search / version over stdin-stdout JSON; finds the source
-                             from the town, maps the address onto its parameters, INSEE code
+                             from the town, maps the address onto its parameters, INSEE code,
+                             conditional cache of the files 3.0 sources download (/data/cache)
 python/check_sources.py      smoke test: every bundled source imports (CI, wcs-update.yml)
 src/config.js                config_schema -> slots (house, country, address, source, advanced
                              key=value arguments), renames
@@ -78,7 +79,7 @@ src/time.js                  calendar dates in the timezone of the house (TZ)
 - **Upstream library**: update it only through `wcs-update.yml` (version and
   archive checksum together in the Dockerfile).
 - **The container rootfs is read-only**: the only writable folder is /data
-  (state file, TMPDIR and HOME of Python).
+  (state file, TMPDIR and HOME of Python, `cache/` of the downloaded files).
 - **Widget content**: after any change, run `docs/illustrations/render.sh` and
   look at the four images; card dates are `YYYY-MM-DDT00:00:00.000Z` (shown
   as a calendar day by the Gladys front).

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { createServer } from 'node:http';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,12 +20,13 @@ const skip = python ? false : 'python3 is not installed';
 
 /**
  * @description A bridge on the fixture library, with a temporary data folder.
- * @returns {{ bridge: object, cleanup: Function }} The bridge.
+ * @returns {{ bridge: object, dataDir: string, cleanup: Function }} The bridge.
  */
 function fixtureBridge() {
   const dataDir = mkdtempSync(join(tmpdir(), 'wcs-bridge-'));
   return {
     bridge: createBridge({ python: python ?? 'python3', libDir, dataDir }),
+    dataDir,
     cleanup: () => rmSync(dataDir, { recursive: true, force: true }),
   };
 }
@@ -243,7 +244,7 @@ test('search: by title, accents ignored, parameters read from the source', { ski
     );
     assert.equal((await bridge.search('NÉVERLAND shelby')).total, 1);
     assert.equal((await bridge.search('x')).kind, 'request');
-    assert.deepEqual(await bridge.version(), { ok: true, version: '9.9.9', sources: 5 });
+    assert.deepEqual(await bridge.version(), { ok: true, version: '9.9.9', sources: 6 });
   } finally {
     cleanup();
   }
@@ -328,6 +329,79 @@ test(
   },
 );
 
+test(
+  'a 3.0 source: a file with a version is downloaded again only when it changed',
+  { skip },
+  async () => {
+    let version = 1;
+    const seen = [];
+    const server = createServer((request, response) => {
+      seen.push(request.headers['if-none-match'] ?? null);
+      if (request.url === '/page') {
+        // A page the server forbids to store, though it has a version.
+        response.setHeader('cache-control', 'no-store');
+        response.setHeader('etag', '"page"');
+        response.end('2026-10-16 Paper\n');
+        return;
+      }
+      const etag = `"v${version}"`;
+      if (request.headers['if-none-match'] === etag) {
+        response.statusCode = 304;
+        response.end();
+        return;
+      }
+      response.setHeader('etag', etag);
+      response.setHeader('content-type', 'text/plain; charset=utf-8');
+      response.end(`2026-10-16 Recycling v${version}\n`);
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const { bridge, dataDir, cleanup } = fixtureBridge();
+    const types = async (path) => {
+      const answer = await bridge.fetch({ source: 'fake_download', args: { url: base + path } });
+      assert.equal(answer.ok, true, JSON.stringify(answer));
+      return answer.collections.map((collection) => collection.type);
+    };
+    const cache = `${dataDir}/cache`;
+    const stored = (extension) =>
+      readdirSync(cache)
+        .filter((name) => name.endsWith(extension))
+        .map((name) => `${cache}/${name}`);
+    try {
+      // Downloaded, then only asked whether it changed: the stored copy.
+      assert.deepEqual(await types('/calendar'), ['Recycling v1']);
+      assert.deepEqual(await types('/calendar'), ['Recycling v1']);
+      assert.deepEqual(seen, [null, '"v1"']);
+      // Changed on the server: downloaded and stored again.
+      version = 2;
+      assert.deepEqual(await types('/calendar'), ['Recycling v2']);
+      assert.deepEqual(await types('/calendar'), ['Recycling v2']);
+      assert.deepEqual(seen.slice(2), ['"v1"', '"v2"']);
+      // The stored copy lost: downloaded in full after the 304.
+      for (const path of stored('.body')) {
+        rmSync(path);
+      }
+      assert.deepEqual(await types('/calendar'), ['Recycling v2']);
+      assert.deepEqual(seen.slice(4), ['"v2"', null]);
+      // Stored over a week ago: downloaded in full, should a server be wrong.
+      for (const path of stored('.json')) {
+        const meta = JSON.parse(readFileSync(path, 'utf8'));
+        writeFileSync(path, JSON.stringify({ ...meta, stored: meta.stored - 8 * 86400 }));
+      }
+      assert.deepEqual(await types('/calendar'), ['Recycling v2']);
+      assert.deepEqual(seen.slice(6), [null]);
+      // Never stored when the server says so.
+      await types('/page');
+      await types('/page');
+      assert.deepEqual(seen.slice(7), [null, null]);
+      assert.equal(stored('.json').length, 1);
+    } finally {
+      cleanup();
+      server.close();
+    }
+  },
+);
+
 /**
  * @description A fake child process for the Node side of the bridge.
  * @param {Function} behave - `(child, payload) => void`, drives the streams.
@@ -380,6 +454,7 @@ test('the engine gets a minimal environment, never the Gladys token', async () =
     assert.equal(env.GLADYS_INTEGRATION_TOKEN, undefined);
     assert.equal(env.TMPDIR, `${dataDir}/tmp`);
     assert.equal(env.WCS_LIB_DIR, '/lib');
+    assert.equal(env.WCS_CACHE_DIR, `${dataDir}/cache`);
   } finally {
     delete process.env.GLADYS_INTEGRATION_TOKEN;
     rmSync(dataDir, { recursive: true, force: true });
