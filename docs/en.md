@@ -50,16 +50,16 @@ Some towns are served by an operator whose name differs from the town (a village
 
 ### Waste types, reminders and updates
 
-| Field                                | Default  | Use                                                                      |
-| ------------------------------------ | -------- | ------------------------------------------------------------------------ |
-| Rename                               | empty    | `Original=New` pairs separated by semicolons: `Tri sélectif=Yellow bin`  |
-| Hide                                 | empty    | types to ignore, separated by semicolons: `Christmas trees; Bulky waste` |
-| Evening reminder                     | 19:00    | time of the "Waste collection tomorrow" triggers, or Off                 |
-| Morning reminder                     | 06:00    | time of the "Waste collection today" trigger, or Off                     |
-| Update the dates every               | 12 hours | how often the sources are asked (6, 12 or 24 hours)                      |
-| Language of the texts sent to scenes | English  | default schedule names and error messages in the scene variables         |
+| Field                                | Default  | Use                                                                                                      |
+| ------------------------------------ | -------- | -------------------------------------------------------------------------------------------------------- |
+| Rename                               | empty    | `Original=New` pairs separated by semicolons: `Tri sélectif=Yellow bin`                                  |
+| Hide                                 | empty    | types to ignore, separated by semicolons: `Christmas trees; Bulky waste`                                 |
+| Evening reminder                     | 19:00    | time of the "Waste collection tomorrow" triggers, or Off                                                 |
+| Morning reminder                     | 06:00    | time of the "Waste collection today" trigger, or Off                                                     |
+| Update the dates every               | 12 hours | how often the sources are asked (6, 12 or 24 hours)                                                      |
+| Language of the texts sent to scenes | English  | default schedule names, error messages in the scene variables, and the waste types the sources translate |
 
-Rename and hide apply to every schedule. The calendar names use the language of each user.
+Rename and hide apply to every schedule, with the names the sources give: a source that translates its waste types names them in this language. The calendar names use the language of each user.
 
 ## Usage
 

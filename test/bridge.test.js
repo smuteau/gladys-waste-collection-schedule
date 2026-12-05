@@ -36,7 +36,12 @@ test(
   async () => {
     const { bridge, cleanup } = fixtureBridge();
     try {
-      const answer = await bridge.fetch({ source: 'fake_town', args: { city: 'Springfield' } });
+      // An older source has no display language: the one asked changes nothing.
+      const answer = await bridge.fetch({
+        source: 'fake_town',
+        args: { city: 'Springfield' },
+        language: 'fr',
+      });
       assert.deepEqual(answer, {
         ok: true,
         title: 'Fake Town',
@@ -238,11 +243,90 @@ test('search: by title, accents ignored, parameters read from the source', { ski
     );
     assert.equal((await bridge.search('NÉVERLAND shelby')).total, 1);
     assert.equal((await bridge.search('x')).kind, 'request');
-    assert.deepEqual(await bridge.version(), { ok: true, version: '9.9.9', sources: 4 });
+    assert.deepEqual(await bridge.version(), { ok: true, version: '9.9.9', sources: 5 });
   } finally {
     cleanup();
   }
 });
+
+test(
+  'a Waste Collection Schedule 3.0 source: parameters from PARAMS, types in the language',
+  { skip },
+  async () => {
+    const { bridge, cleanup } = fixtureBridge();
+    const fetch = (address, language) =>
+      bridge.fetch({ source: 'fake_pipeline_fr', address, language });
+    try {
+      // By name, else by concept for free text only; the labels of the concepts.
+      const [pipeline] = (await bridge.search('pipeville')).results;
+      assert.deepEqual(
+        pipeline.params.map((param) => [
+          param.name,
+          param.required,
+          param.field,
+          param.label?.fr ?? null,
+        ]),
+        [
+          ['commune_name', true, 'city', 'Commune'],
+          ['rue', false, 'street', 'Rue'],
+          ['secteur', false, null, 'Quartier'],
+          ['id_voie', false, null, 'Rue'],
+          ['numero_maison', false, 'number', 'Numéro'],
+          ['lot', false, null, null],
+        ],
+      );
+      // Found from the town, the address on its parameters, the types in French.
+      assert.deepEqual(
+        await bridge.fetch({
+          country: 'France',
+          address: { city: 'Pipeville', street: 'Rue Haute', number: '3' },
+          language: 'fr',
+        }),
+        {
+          ok: true,
+          title: 'Pipeville',
+          module: 'fake_pipeline_fr',
+          collections: [
+            { date: '2026-10-16', type: 'Ordures ménagères', icon: 'mdi:trash-can' },
+            { date: '2026-10-17', type: 'Recyclage', icon: 'mdi:recycle' },
+            {
+              date: '2026-10-18',
+              type: 'commune_name=Pipeville;numero_maison=3;rue=Rue Haute;secteur=nord',
+              icon: null,
+            },
+          ],
+        },
+      );
+      // By its module: the title of the class. English without a valid language.
+      const english = await fetch({ city: 'Pipeville', number: '3' }, '../x');
+      assert.equal(english.title, 'Fake Pipeline');
+      assert.deepEqual(
+        english.collections.slice(0, 2).map((collection) => collection.type),
+        ['General Waste', 'Recycling'],
+      );
+      // What is missing, a wrong value on its form field, the exclusive groups.
+      assert.deepEqual((await fetch({})).missing, [
+        {
+          name: 'commune_name',
+          field: 'city',
+          label: { en: 'Municipality', fr: 'Commune', de: 'Gemeinde' },
+        },
+      ]);
+      const unknown = await fetch({ city: 'Nope', number: '3' });
+      assert.equal(unknown.kind, 'bad_args');
+      assert.equal(unknown.field, 'city');
+      assert.deepEqual(unknown.suggestions, ['Pipeville']);
+      assert.deepEqual(await fetch({ city: 'Pipeville' }), {
+        ok: false,
+        kind: 'bad_args',
+        error: 'provide exactly one of: (numero_maison) or (lot)',
+        argument: 'numero_maison, lot',
+      });
+    } finally {
+      cleanup();
+    }
+  },
+);
 
 /**
  * @description A fake child process for the Node side of the bridge.

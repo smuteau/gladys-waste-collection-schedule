@@ -45,7 +45,7 @@ flowchart LR
   P -- HTTPS --> Sources
 ```
 
-Un minuteur d’une minute interroge les calendriers dont c’est l’heure (un court processus Python chacun, un à la fois), publie les calendriers de chaque utilisateur qui a activé l’intégration, rafraîchit le widget à minuit et déclenche les rappels. Pour chaque calendrier, `python/bridge.py` trouve d’abord la source : un nom de module tel quel, sinon les entrées de la bibliothèque dans le pays choisi, le titre exact d’abord, puis les titres qui commencent par le texte, puis ceux qui contiennent tous ses mots (recherche avec Source, sinon avec Commune) ; une égalité entre sources différentes est une erreur « ambiguous » qui les liste, jamais un choix au hasard. Il donne ensuite les champs d’adresse aux paramètres de la source qui veulent dire la même chose (`FIELD_PARAMS`, noms exacts), les paramètres avancés en dernier. Une source française qui demande un code INSEE l’obtient de geo.api.gouv.fr avec la commune et le code postal.
+Un minuteur d’une minute interroge les calendriers dont c’est l’heure (un court processus Python chacun, un à la fois), publie les calendriers de chaque utilisateur qui a activé l’intégration, rafraîchit le widget à minuit et déclenche les rappels. Pour chaque calendrier, `python/bridge.py` trouve d’abord la source : un nom de module tel quel, sinon les entrées de la bibliothèque dans le pays choisi, le titre exact d’abord, puis les titres qui commencent par le texte, puis ceux qui contiennent tous ses mots (recherche avec Source, sinon avec Commune) ; une égalité entre sources différentes est une erreur « ambiguous » qui les liste, jamais un choix au hasard. Il donne ensuite les champs d’adresse aux paramètres de la source qui veulent dire la même chose (`FIELD_PARAMS`, noms exacts, ou pour une source de Waste Collection Schedule 3.0 le concept standard qu’elle déclare pour un paramètre en texte libre), les paramètres avancés en dernier. Une source française qui demande un code INSEE l’obtient de geo.api.gouv.fr avec la commune et le code postal.
 
 ```mermaid
 sequenceDiagram
@@ -134,7 +134,7 @@ Un rappel est envoyé une fois par collecte, même après un redémarrage, jusqu
 | `reminder_time`             | select | `19:00` | rappel du soir, de 16 h à 22 h ou `off`                                                                                                               |
 | `morning_time`              | select | `06:00` | rappel du matin, de 5 h à 10 h ou `off`                                                                                                               |
 | `refresh_hours`             | select | `12`    | mise à jour toutes les 6, 12 ou 24 heures                                                                                                             |
-| `language`                  | select | `en`    | langue des textes envoyés aux scènes (noms par défaut, erreurs)                                                                                       |
+| `language`                  | select | `en`    | langue des textes envoyés aux scènes (noms par défaut, erreurs) et des types de déchets que les sources traduisent                                    |
 
 `name_1` … `name_3` ont quitté le formulaire au profit de la maison ; une ancienne configuration nomme encore ses calendriers avec.
 
