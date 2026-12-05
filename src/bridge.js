@@ -48,6 +48,8 @@ export function createBridge({
 } = {}) {
   let queue = Promise.resolve();
   const tmpDir = `${dataDir}/tmp`;
+  // Downloaded files and their version, asked again only if they changed.
+  const cacheDir = `${dataDir}/cache`;
 
   const env = () => {
     try {
@@ -62,6 +64,7 @@ export function createBridge({
       HOME: dataDir,
       TMPDIR: tmpDir,
       WCS_LIB_DIR: libDir,
+      WCS_CACHE_DIR: cacheDir,
       // Tests point the INSEE lookup at a local server.
       ...(process.env.WCS_GEO_API ? { WCS_GEO_API: process.env.WCS_GEO_API } : {}),
       PYTHONDONTWRITEBYTECODE: '1',
