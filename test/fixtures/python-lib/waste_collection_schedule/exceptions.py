@@ -28,3 +28,7 @@ class SourceArgumentNotFoundWithSuggestions(SourceArgumentException):
     @property
     def suggestions(self):
         return self._suggestions
+
+
+class SourceArgumentRequired(SourceArgumentException):
+    pass

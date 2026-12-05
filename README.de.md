@@ -45,7 +45,7 @@ flowchart LR
   P -- HTTPS --> Sources
 ```
 
-Ein Takt im Minutenabstand fragt die fälligen Abfuhrpläne ab (je ein kurzer Python-Prozess, einer nach dem anderen), überträgt die Kalender jedes Benutzers, der die Integration aktiviert hat, aktualisiert das Widget um Mitternacht und löst die Erinnerungen aus. Für jeden Abfuhrplan findet `python/bridge.py` zuerst die Quelle: einen Modulnamen unverändert, sonst die Einträge der Bibliothek im gewählten Land, zuerst den exakten Titel, dann die Titel, die damit beginnen, dann die, die alle Wörter enthalten (gesucht mit Quelle, sonst mit Ort); ein Gleichstand zwischen verschiedenen Quellen ist ein Fehler „ambiguous“, der sie auflistet, nie eine Vermutung. Dann gibt es die Adressfelder an die gleichbedeutenden Parameter der Quelle weiter (`FIELD_PARAMS`, exakte Namen), die erweiterten Parameter zuletzt. Eine französische Quelle, die einen INSEE-Code verlangt, erhält ihn von geo.api.gouv.fr anhand von Ort und Postleitzahl.
+Ein Takt im Minutenabstand fragt die fälligen Abfuhrpläne ab (je ein kurzer Python-Prozess, einer nach dem anderen), überträgt die Kalender jedes Benutzers, der die Integration aktiviert hat, aktualisiert das Widget um Mitternacht und löst die Erinnerungen aus. Für jeden Abfuhrplan findet `python/bridge.py` zuerst die Quelle: einen Modulnamen unverändert, sonst die Einträge der Bibliothek im gewählten Land, zuerst den exakten Titel, dann die Titel, die damit beginnen, dann die, die alle Wörter enthalten (gesucht mit Quelle, sonst mit Ort); ein Gleichstand zwischen verschiedenen Quellen ist ein Fehler „ambiguous“, der sie auflistet, nie eine Vermutung. Dann gibt es die Adressfelder an die gleichbedeutenden Parameter der Quelle weiter (`FIELD_PARAMS`, exakte Namen, oder bei einer Quelle von Waste Collection Schedule 3.0 der Standardbegriff, den sie für einen Freitext-Parameter angibt), die erweiterten Parameter zuletzt. Eine französische Quelle, die einen INSEE-Code verlangt, erhält ihn von geo.api.gouv.fr anhand von Ort und Postleitzahl.
 
 ```mermaid
 sequenceDiagram
@@ -134,7 +134,7 @@ Eine Erinnerung kommt einmal pro Abholung, auch nach einem Neustart, bis zu 3 St
 | `reminder_time`             | select | `19:00`  | Erinnerung am Abend, 16:00 bis 22:00 oder `off`                                                                                          |
 | `morning_time`              | select | `06:00`  | Erinnerung am Morgen, 05:00 bis 10:00 oder `off`                                                                                         |
 | `refresh_hours`             | select | `12`     | Aktualisierung alle 6, 12 oder 24 Stunden                                                                                                |
-| `language`                  | select | `en`     | Sprache der an Szenen gesendeten Texte (Standardnamen, Fehler)                                                                           |
+| `language`                  | select | `en`     | Sprache der an Szenen gesendeten Texte (Standardnamen, Fehler) und der Abfallarten, die die Quellen übersetzen                           |
 
 `name_1` … `name_3` sind zugunsten des Hauses aus dem Formular verschwunden; eine ältere Konfiguration benennt ihre Abfuhrpläne weiterhin damit.
 

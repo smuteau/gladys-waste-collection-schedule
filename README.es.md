@@ -45,7 +45,7 @@ flowchart LR
   P -- HTTPS --> Sources
 ```
 
-Un temporizador de un minuto consulta los calendarios que tocan (un proceso Python corto cada uno, de uno en uno), envía los calendarios de cada usuario que activó la integración, actualiza el widget a medianoche y lanza los avisos. Para cada calendario, `python/bridge.py` encuentra primero la fuente: un nombre de módulo tal cual, si no las entradas de la biblioteca en el país elegido, primero el título exacto, luego los títulos que empiezan por el texto, luego los que contienen todas sus palabras (búsqueda con Fuente, si no con Municipio); un empate entre fuentes distintas es un error «ambiguous» que las lista, nunca una suposición. Después pasa los campos de dirección a los parámetros de la fuente que significan lo mismo (`FIELD_PARAMS`, nombres exactos), los parámetros avanzados al final. Una fuente francesa que pide un código INSEE lo obtiene de geo.api.gouv.fr con el municipio y el código postal.
+Un temporizador de un minuto consulta los calendarios que tocan (un proceso Python corto cada uno, de uno en uno), envía los calendarios de cada usuario que activó la integración, actualiza el widget a medianoche y lanza los avisos. Para cada calendario, `python/bridge.py` encuentra primero la fuente: un nombre de módulo tal cual, si no las entradas de la biblioteca en el país elegido, primero el título exacto, luego los títulos que empiezan por el texto, luego los que contienen todas sus palabras (búsqueda con Fuente, si no con Municipio); un empate entre fuentes distintas es un error «ambiguous» que las lista, nunca una suposición. Después pasa los campos de dirección a los parámetros de la fuente que significan lo mismo (`FIELD_PARAMS`, nombres exactos, o para una fuente de Waste Collection Schedule 3.0 el concepto estándar que declara para un parámetro de texto libre), los parámetros avanzados al final. Una fuente francesa que pide un código INSEE lo obtiene de geo.api.gouv.fr con el municipio y el código postal.
 
 ```mermaid
 sequenceDiagram
@@ -134,7 +134,7 @@ Un aviso se envía una vez por recogida, incluso tras un reinicio, hasta 3 horas
 | `reminder_time`             | select | `19:00`     | aviso de la tarde, de 16:00 a 22:00 u `off`                                                                                                      |
 | `morning_time`              | select | `06:00`     | aviso de la mañana, de 05:00 a 10:00 u `off`                                                                                                     |
 | `refresh_hours`             | select | `12`        | actualización cada 6, 12 o 24 horas                                                                                                              |
-| `language`                  | select | `en`        | idioma de los textos enviados a las escenas (nombres por defecto, errores)                                                                       |
+| `language`                  | select | `en`        | idioma de los textos enviados a las escenas (nombres por defecto, errores) y de los tipos de residuos que traducen las fuentes                   |
 
 `name_1` … `name_3` salieron del formulario en favor de la casa; una configuración antigua sigue nombrando sus calendarios con ellos.
 

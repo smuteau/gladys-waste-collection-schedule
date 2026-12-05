@@ -18,8 +18,8 @@ export function fakeBridge(answers = {}) {
   const calls = [];
   return {
     calls,
-    async fetch({ source, country, address = {}, args }) {
-      calls.push({ command: 'fetch', source, country, address, args });
+    async fetch({ source, country, address = {}, args, language }) {
+      calls.push({ command: 'fetch', source, country, address, args, language });
       // Keyed by the source, else by the town or the ICS link, like bridge.py finds it.
       const answer = answers[source || address.city || (address.url ? 'ics' : '')];
       if (answer === undefined) {

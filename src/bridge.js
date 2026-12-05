@@ -137,7 +137,7 @@ export function createBridge({
 
   return {
     request,
-    /** @param {{ source, country, address, args }} query - What a slot asks for. */
+    /** @param {{ source, country, address, args, language }} query - What a slot asks for. */
     fetch: (query) => request({ command: 'fetch', ...query }, FETCH_TIMEOUT_MS),
     search: (query, limit = 6) => request({ command: 'search', query, limit }, SEARCH_TIMEOUT_MS),
     version: () => request({ command: 'version' }, SEARCH_TIMEOUT_MS),

@@ -8,6 +8,7 @@
   "France": [
     {"title": "Fake Métropole", "module": "fake_metropole_fr", "default_params": {}, "id": "fake_metropole_fr"},
     {"title": "Fakeville", "module": "fake_metropole_fr", "default_params": {"zone": "north"}, "id": "fake_metropole_fr"},
-    {"title": "Fakeville Sud", "module": "fake_metropole_fr", "default_params": {"zone": "south"}, "id": "fake_metropole_fr"}
+    {"title": "Fakeville Sud", "module": "fake_metropole_fr", "default_params": {"zone": "south"}, "id": "fake_metropole_fr"},
+    {"title": "Pipeville", "module": "fake_pipeline_fr", "default_params": {}, "id": "fake_pipeline_fr"}
   ]
 }

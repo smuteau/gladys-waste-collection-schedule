@@ -201,6 +201,8 @@ export function createApp(
           country: slot.country,
           address: slot.address,
           args: slot.args,
+          // Waste Collection Schedule 3.0 names its standard waste types in it.
+          language: config.language,
         });
       } catch (error) {
         result = {
@@ -225,6 +227,7 @@ export function createApp(
         fetchedAt: attempt,
         lastAttempt: attempt,
         raw,
+        language: config.language,
         error: null,
         failures: 0,
       });
@@ -291,6 +294,11 @@ export function createApp(
     if (record.error) {
       const delay = Math.min(RETRY_BASE_MS * 2 ** Math.max(0, record.failures - 1), period);
       return at - record.lastAttempt >= delay;
+    }
+    // The waste types were named in another language: fetch them in this one.
+    // (A record from before the language was sent has none: no refetch.)
+    if (record.language && record.language !== config.language) {
+      return true;
     }
     return at - (record.fetchedAt ?? 0) >= period;
   };

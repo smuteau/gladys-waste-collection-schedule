@@ -433,6 +433,29 @@ test('configuration: renames, hidden types, invalid arguments, removed schedule'
   }
 });
 
+test('a new language fetches the waste types again, in that language', async () => {
+  const { fake, bridge, app, store, cleanup } = await setup();
+  try {
+    assert.equal(bridge.calls[0].language, 'fr');
+    await fake.configUpdated(CONFIG);
+    await app.tick();
+    assert.equal(bridge.calls.length, 1);
+    await fake.configUpdated({ ...CONFIG, language: 'de' });
+    await app.tick();
+    assert.equal(bridge.calls.length, 2);
+    assert.equal(bridge.calls[1].language, 'de');
+    await app.tick();
+    assert.equal(bridge.calls.length, 2);
+    // Data fetched before the language was sent: kept until the next refresh.
+    store.updateSlot('1', { language: null });
+    await fake.configUpdated(CONFIG);
+    await app.tick();
+    assert.equal(bridge.calls.length, 2);
+  } finally {
+    cleanup();
+  }
+});
+
 test('the form: a house names the schedule, the address reaches the engine', async () => {
   const config = {
     house_1: 'main-house',
@@ -466,6 +489,8 @@ test('the form: a house names the schedule, the address reaches the engine', asy
       country: 'France',
       address: { city: 'Bordeaux', street: 'Cours Pasteur', number: '20' },
       args: {},
+      // The waste types of Waste Collection Schedule 3.0 are named in it.
+      language: 'fr',
     });
     assert.deepEqual(bridge.calls[1].address, { url: 'https://example.org/verre.ics' });
     // One house, two schedules: the source tells them apart.

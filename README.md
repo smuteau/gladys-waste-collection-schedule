@@ -45,7 +45,7 @@ flowchart LR
   P -- HTTPS --> Sources
 ```
 
-A one-minute tick fetches the schedules that are due (one short Python process each, one at a time), pushes the calendars of every user who enabled the integration, refreshes the widget at midnight and fires the reminders. For each schedule, `python/bridge.py` first finds the source: a module name as is, otherwise the entries of the library in the chosen country, the exact title first, then the titles starting with it, then the titles containing every word (searched with Source, or else with Town); a tie between different sources is an "ambiguous" error listing them, never a guess. It then gives the address fields to the parameters of the source that mean the same thing (`FIELD_PARAMS`, exact names), the advanced parameters last. A French source asking for an INSEE code gets it from geo.api.gouv.fr with the town and the postcode.
+A one-minute tick fetches the schedules that are due (one short Python process each, one at a time), pushes the calendars of every user who enabled the integration, refreshes the widget at midnight and fires the reminders. For each schedule, `python/bridge.py` first finds the source: a module name as is, otherwise the entries of the library in the chosen country, the exact title first, then the titles starting with it, then the titles containing every word (searched with Source, or else with Town); a tie between different sources is an "ambiguous" error listing them, never a guess. It then gives the address fields to the parameters of the source that mean the same thing (`FIELD_PARAMS`, exact names, or for a Waste Collection Schedule 3.0 source the standard concept it declares for a free-text parameter), the advanced parameters last. A French source asking for an INSEE code gets it from geo.api.gouv.fr with the town and the postcode.
 
 ```mermaid
 sequenceDiagram
@@ -134,7 +134,7 @@ A reminder fires once per collection, even across restarts, up to 3 hours late i
 | `reminder_time`             | select | `19:00` | evening reminder, 16:00 to 22:00 or `off`                                                                                      |
 | `morning_time`              | select | `06:00` | morning reminder, 05:00 to 10:00 or `off`                                                                                      |
 | `refresh_hours`             | select | `12`    | update every 6, 12 or 24 hours                                                                                                 |
-| `language`                  | select | `en`    | language of the texts sent to scenes (default names, errors)                                                                   |
+| `language`                  | select | `en`    | language of the texts sent to scenes (default names, errors) and of the waste types the sources translate                      |
 
 `name_1` … `name_3` left the form for the house; an older configuration still names its schedules with it.
 
