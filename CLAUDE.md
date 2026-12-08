@@ -110,10 +110,13 @@ src/time.js                  calendar dates in the timezone of the house (TZ)
   (python/check_sources.py checks it in the CI and in wcs-update.yml).
 - A card `date` other than midnight UTC is shown with a time by the Gladys
   front.
-- Waste types have no identifier upstream: event ids use the type name.
-  From Waste Collection Schedule 3.0, sources name their standard types in
-  the language of the configuration: changing it renames them (new event
-  ids, renames and hidden types to write again).
+- Waste types have no identifier before Waste Collection Schedule 3.0: event
+  ids use the type name. From 3.0, sources name their standard types in the
+  language of the configuration, and the bridge gives their id (`type_id`)
+  and their names in the four languages (`type_names`): event ids use the
+  id, renames and hidden types match the id or any of the names, so a
+  change of language keeps them. A type the library does not know has no
+  id (its label is the same in every language).
 - Waste Collection Schedule 3.0 sources are `BaseSource` classes: their
   parameters are the `PARAMS` of the imported class (no `__init__`
   signature), their metadata (TITLE…) is on the class. Tell them apart with

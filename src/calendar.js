@@ -56,7 +56,7 @@ export function slotOfCalendar(gladys, user, externalId) {
 export function buildEvents(gladys, user, schedule) {
   return schedule.collections.map((collection) => ({
     external_id: gladys.externalId(
-      `${user}:s${schedule.slot}:${collection.date}:${typeKey(collection.type)}`,
+      `${user}:s${schedule.slot}:${collection.date}:${typeKey(collection.typeId ?? collection.type)}`,
     ),
     name: truncate(collection.type, 200),
     start: collection.date,

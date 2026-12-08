@@ -50,16 +50,16 @@ Algunos municipios los atiende un operador con otro nombre (un pueblo de un áre
 
 ### Tipos de residuos, avisos y actualizaciones
 
-| Campo                                       | Por defecto | Uso                                                                                                                              |
-| ------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Renombrar                                   | vacío       | pares `Original=Nuevo` separados por punto y coma: `Envases=Contenedor amarillo`                                                 |
-| Ocultar                                     | vacío       | tipos que se ignoran, separados por punto y coma: `Árboles de Navidad; Voluminosos`                                              |
-| Aviso de la víspera                         | 19:00       | hora de los disparadores «Recogida de residuos mañana», o Desactivado                                                            |
-| Aviso de la mañana                          | 06:00       | hora del disparador «Recogida de residuos hoy», o Desactivado                                                                    |
-| Actualizar las fechas cada                  | 12 horas    | frecuencia de consulta de las fuentes (6, 12 o 24 horas)                                                                         |
-| Idioma de los textos enviados a las escenas | Inglés      | nombres de calendario por defecto, mensajes de error en las variables de escena y los tipos de residuos que traducen las fuentes |
+| Campo                                                                  | Por defecto | Uso                                                                                                                                                          |
+| ---------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Renombrar                                                              | vacío       | pares `Original=Nuevo` separados por punto y coma: `Envases=Contenedor amarillo`                                                                             |
+| Ocultar                                                                | vacío       | tipos que se ignoran, separados por punto y coma: `Árboles de Navidad; Voluminosos`                                                                          |
+| Aviso de la víspera                                                    | 19:00       | hora de los disparadores «Recogida de residuos mañana», o Desactivado                                                                                        |
+| Aviso de la mañana                                                     | 06:00       | hora del disparador «Recogida de residuos hoy», o Desactivado                                                                                                |
+| Actualizar las fechas cada                                             | 12 horas    | frecuencia de consulta de las fuentes (6, 12 o 24 horas)                                                                                                     |
+| Idioma de los textos enviados a las escenas y de los tipos de residuos | Inglés      | nombres de calendario por defecto, mensajes de error en las variables de escena; desde Waste Collection Schedule 3.0, también los tipos de residuos estándar |
 
-Renombrar y ocultar se aplican a todos los calendarios, con los nombres que dan las fuentes: una fuente que traduce sus tipos de residuos los nombra en este idioma. Los nombres de los calendarios siguen el idioma de cada usuario.
+Renombrar y ocultar se aplican a todos los calendarios. Desde Waste Collection Schedule 3.0, las fuentes nombran los tipos de residuos estándar en este idioma, y renombrar y ocultar los reconocen en cualquiera de los cuatro idiomas. Los nombres de los calendarios siguen el idioma de cada usuario.
 
 ## Uso
 

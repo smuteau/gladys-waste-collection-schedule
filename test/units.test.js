@@ -13,12 +13,58 @@ import { buildUpcomingWidget, dayFamily } from '../src/widgets.js';
 import { normalizeConfig, parseArgs } from '../src/config.js';
 import { dueReminders } from '../src/events.js';
 import { t, text, truncate } from '../src/i18n.js';
-import { cleanCollections, nextByType, typeKey, upcomingDays } from '../src/schedule.js';
+import {
+  cleanCollections,
+  cleanTypeNames,
+  nextByType,
+  typeKey,
+  upcomingDays,
+} from '../src/schedule.js';
 import { createStore } from '../src/store.js';
 import { addDays, daysBetween, isDate, localClock, parseTime } from '../src/time.js';
 import { bordeauxCollections, tempStore } from './helpers.js';
 
 const NO_CUSTOMIZE = { renames: new Map(), hidden: new Set() };
+
+test('standard waste types of 3.0: renames and hidden types by id or by any name', () => {
+  const typeNames = cleanTypeNames({
+    general_waste: ['General Waste', 'Ordures ménagères', 'Restmüll', 42, ''],
+    glass: 'not a list',
+  });
+  assert.deepEqual(typeNames, {
+    general_waste: ['General Waste', 'Ordures ménagères', 'Restmüll'],
+  });
+  assert.deepEqual(cleanTypeNames(['a']), {});
+  const raw = [
+    { date: '2026-10-16', type: 'Restmüll', icon: null, type_id: 'general_waste' },
+    { date: '2026-10-17', type: 'Glas', icon: null, type_id: 'glass' },
+    { date: '2026-10-18', type: 'Ordures ménagères', icon: null },
+  ];
+  const clean = (renames, hidden) =>
+    cleanCollections(
+      raw,
+      { renames: new Map(renames), hidden: new Set(hidden) },
+      '2026-10-15',
+      typeNames,
+    );
+  // The French name matches the German one through the names of its id; a
+  // collection without an id only by its own name.
+  assert.deepEqual(clean([['ordures ménagères', 'Bac gris']], ['glass']), [
+    { date: '2026-10-16', type: 'Bac gris', icon: null, typeId: 'general_waste' },
+    { date: '2026-10-18', type: 'Bac gris', icon: null },
+  ]);
+  assert.deepEqual(
+    clean([], ['general_waste']).map((c) => c.type),
+    ['Glas', 'Ordures ménagères'],
+  );
+  // Without the names of the fetch (an older state file), the id still works.
+  assert.deepEqual(
+    cleanCollections(raw, { renames: new Map(), hidden: new Set(['glass']) }, '2026-10-15').map(
+      (c) => c.type,
+    ),
+    ['Restmüll', 'Ordures ménagères'],
+  );
+});
 
 test('arguments: JSON object, key=value pairs, errors', () => {
   assert.deepEqual(parseArgs('{"city": "Bordeaux", "id": 670}'), {

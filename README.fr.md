@@ -134,7 +134,7 @@ Un rappel est envoyé une fois par collecte, même après un redémarrage, jusqu
 | `reminder_time`             | select | `19:00` | rappel du soir, de 16 h à 22 h ou `off`                                                                                                               |
 | `morning_time`              | select | `06:00` | rappel du matin, de 5 h à 10 h ou `off`                                                                                                               |
 | `refresh_hours`             | select | `12`    | mise à jour toutes les 6, 12 ou 24 heures                                                                                                             |
-| `language`                  | select | `en`    | langue des textes envoyés aux scènes (noms par défaut, erreurs) et des types de déchets que les sources traduisent                                    |
+| `language`                  | select | `en`    | langue des textes envoyés aux scènes (noms par défaut, erreurs) et, à partir de Waste Collection Schedule 3.0, des types de déchets standard          |
 
 `name_1` … `name_3` ont quitté le formulaire au profit de la maison ; une ancienne configuration nomme encore ses calendriers avec.
 
