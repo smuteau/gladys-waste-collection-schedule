@@ -14,26 +14,35 @@ from waste_collection_schedule.config_params import (
     text_field,
 )
 from waste_collection_schedule.exceptions import SourceArgumentNotFoundWithSuggestions
-
-NAMES = {
-    "fr": {"General Waste": "Ordures ménagères", "Recycling": "Recyclage"},
-    "de": {"General Waste": "Restmüll", "Recycling": "Wertstoffe"},
-}
+from waste_collection_schedule.waste_types import (
+    GENERAL_WASTE,
+    RECYCLABLES,
+    display_name,
+    preserved,
+)
 
 
 class Collection:
-    def __init__(self, date, type, icon=None):
+    """A collection of a standard waste type, named in the display language."""
+
+    def __init__(self, date, waste_type, icon=None):
         self.date = date
-        self._type = type
-        self._language = "en"
+        self.waste_type = waste_type
         self.icon = icon
+        self._language = "en"
+        self._type_override = None
 
     def set_display_language(self, language):
-        self._language = (language or "en").split("-")[0].lower()
+        self._language = language
+
+    def __setitem__(self, key, value):
+        # As in the library: a source giving a standard type a name of its own.
+        if key == "type":
+            self._type_override = value
 
     @property
     def type(self):
-        return NAMES.get(self._language, {}).get(self._type, self._type)
+        return self._type_override or display_name(self.waste_type, self._language)
 
 
 class Source(BaseSource):
@@ -67,8 +76,11 @@ class Source(BaseSource):
         described = ";".join(
             f"{key}={value}" for key, value in sorted(self.params.items()) if value
         )
+        renamed = Collection(datetime.date(2026, 10, 19), GENERAL_WASTE)
+        renamed["type"] = "Bac gris"
         return [
-            Collection(datetime.date(2026, 10, 16), "General Waste", "mdi:trash-can"),
-            Collection(datetime.date(2026, 10, 17), "Recycling", "mdi:recycle"),
-            Collection(datetime.date(2026, 10, 18), described),
+            Collection(datetime.date(2026, 10, 16), GENERAL_WASTE, "mdi:trash-can"),
+            Collection(datetime.date(2026, 10, 17), RECYCLABLES, "mdi:recycle"),
+            Collection(datetime.date(2026, 10, 18), preserved(described)),
+            renamed,
         ]

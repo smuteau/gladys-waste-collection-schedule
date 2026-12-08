@@ -50,16 +50,16 @@ Certaines communes sont desservies par un organisme dont le nom diffère de la c
 
 ### Types de déchets, rappels et mises à jour
 
-| Champ                                | Par défaut | Rôle                                                                                                                         |
-| ------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Renommer                             | vide       | paires `Original=Nouveau` séparées par des points-virgules : `Tri sélectif=Bac jaune`                                        |
-| Masquer                              | vide       | types à ignorer, séparés par des points-virgules : `Sapins de Noël; Encombrants`                                             |
-| Rappel de la veille                  | 19 h       | heure des déclencheurs « Collecte des déchets demain », ou Désactivé                                                         |
-| Rappel du matin                      | 6 h        | heure du déclencheur « Collecte des déchets aujourd’hui », ou Désactivé                                                      |
-| Mettre à jour les dates toutes les   | 12 heures  | fréquence d’interrogation des sources (6, 12 ou 24 heures)                                                                   |
-| Langue des textes envoyés aux scènes | Anglais    | noms de calendrier par défaut, messages d’erreur dans les variables de scène, et types de déchets que les sources traduisent |
+| Champ                                                        | Par défaut | Rôle                                                                                                                                                          |
+| ------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Renommer                                                     | vide       | paires `Original=Nouveau` séparées par des points-virgules : `Tri sélectif=Bac jaune`                                                                         |
+| Masquer                                                      | vide       | types à ignorer, séparés par des points-virgules : `Sapins de Noël; Encombrants`                                                                              |
+| Rappel de la veille                                          | 19 h       | heure des déclencheurs « Collecte des déchets demain », ou Désactivé                                                                                          |
+| Rappel du matin                                              | 6 h        | heure du déclencheur « Collecte des déchets aujourd’hui », ou Désactivé                                                                                       |
+| Mettre à jour les dates toutes les                           | 12 heures  | fréquence d’interrogation des sources (6, 12 ou 24 heures)                                                                                                    |
+| Langue des textes envoyés aux scènes et des types de déchets | Anglais    | noms de calendrier par défaut, messages d’erreur dans les variables de scène ; à partir de Waste Collection Schedule 3.0, aussi les types de déchets standard |
 
-Renommer et masquer s’appliquent à tous les calendriers, avec les noms que donnent les sources : une source qui traduit ses types de déchets les nomme dans cette langue. Les noms des calendriers suivent la langue de chaque utilisateur.
+Renommer et masquer s’appliquent à tous les calendriers. À partir de Waste Collection Schedule 3.0, les sources nomment les types de déchets standard dans cette langue, et un renommage ou un type masqué les reconnaît dans chacune des quatre langues. Les noms des calendriers suivent la langue de chaque utilisateur.
 
 ## Utilisation
 

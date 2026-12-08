@@ -10,14 +10,18 @@ Requests:
    "address": {"city", "postcode", "street", "number", "url"},
    "args": {"key": "value"}, "language": "fr"}
     -> {"ok": true, "title": "Bordeaux", "module": "opendata_bordeauxmetropole_fr",
-        "collections": [{"date": "2026-10-15", "type": "Recycling", "icon": "mdi:recycle"}]}
+        "collections": [{"date": "2026-10-15", "type": "Recycling", "icon": "mdi:recycle",
+                         "type_id": "recyclables"}],
+        "type_names": {"recyclables": ["Recycling", "Recyclage", "Wertstoffe", "Reciclaje"]}}
     The source is a module name, the title of an entry of sources.json, or
     empty (found from the town). The address fields go to the parameters of
     the source that mean the same thing (FIELD_PARAMS), `args` (the advanced
     `key=value` of the user) last; a French INSEE code is looked up from the
     town (geo.api.gouv.fr). From Waste Collection Schedule 3.0, the standard
     waste types of a source are named in `language` (in English without one,
-    or for a language the library lacks).
+    or for a language the library lacks); such a type also comes with its id
+    (`type_id`) and its names in the languages of Gladys (`type_names`), so
+    the integration can tell it whatever the language.
   {"command": "search", "query": "bordeaux", "limit": 8}
     -> {"ok": true, "total": 3, "results": [{"title", "country", "module",
           "default_params", "params": [{"name", "required", "field", "label"}],
@@ -65,6 +69,10 @@ CACHE_MAX_BYTES = 10 * 1024 * 1024
 # forgotten after a month without use (last half-year's calendar).
 CACHE_REVALIDATE_S = 7 * 24 * 3600
 CACHE_FORGET_S = 30 * 24 * 3600
+
+# The languages of Gladys: the names of a standard waste type in each of them
+# let the renames and the hidden types written in any of them match it.
+GLADYS_LANGUAGES = ("en", "fr", "de", "es")
 
 # The parameter names the sources use for each field of the form. Names are
 # matched exactly, never guessed: a source whose parameters are not here gets
@@ -182,7 +190,12 @@ def fetch(request):
         logging.getLogger(__name__).debug("fetch failed", exc_info=True)
         return fail("fetch", f"{type(error).__name__}: {error}")
 
+    try:
+        waste_types = importlib.import_module(f"{PACKAGE}.waste_types")
+    except ImportError:  # older than 3.0: no standard waste types
+        waste_types = None
     collections = []
+    type_names = {}
     for entry in entries or []:
         date = entry.date
         if isinstance(date, datetime.datetime):
@@ -195,10 +208,19 @@ def fetch(request):
         waste_type = str(entry.type or "").strip()
         if not waste_type:
             continue
-        collections.append(
-            {"date": date.isoformat(), "type": waste_type, "icon": entry.icon or None}
-        )
-    return {
+        collection = {"date": date.isoformat(), "type": waste_type, "icon": entry.icon or None}
+        type_id = standard_type(waste_types, entry, waste_type, language)
+        if type_id:
+            collection["type_id"] = type_id
+            if type_id not in type_names:
+                type_names[type_id] = list(
+                    dict.fromkeys(
+                        waste_types.display_name(entry.waste_type, name_language)
+                        for name_language in GLADYS_LANGUAGES
+                    )
+                )
+        collections.append(collection)
+    result = {
         "ok": True,
         # A 3.0 source holds its metadata on the class, an older one on the module.
         "title": found["title"]
@@ -208,6 +230,26 @@ def fetch(request):
         "module": module_name,
         "collections": collections,
     }
+    if type_names:
+        result["type_names"] = type_names
+    return result
+
+
+def standard_type(waste_types, entry, name, language):
+    """The id of a standard 3.0 waste type shown under its own name, else None.
+
+    A type the library does not know keeps the label of the provider in every
+    language (its id is that label), and a source may give a standard type a
+    name of its own: for both, the name already identifies the type.
+    """
+    waste_type = getattr(entry, "waste_type", None)
+    if waste_types is None or waste_type is None:
+        return None
+    if waste_type.id not in {known.id for known in getattr(waste_types, "ALL_TYPES", ())}:
+        return None
+    if name != waste_types.display_name(waste_type, language):
+        return None
+    return waste_type.id
 
 
 class CachedSession:
@@ -334,15 +376,21 @@ def replay(response, meta, body):
 
 
 def forget_old_cache(folder):
+    """Forget the files unused for a month, and what a killed process left
+    behind: a temporary file, a body without its description. One process
+    runs at a time, so none of them is being written."""
     limit = time.time() - CACHE_FORGET_S
-    for name in os.listdir(folder):
-        if not name.endswith(".json"):
-            continue
+    names = set(os.listdir(folder))
+    for name in names:
         path = os.path.join(folder, name)
+        stem, extension = os.path.splitext(name)
         try:
-            if os.path.getmtime(path) < limit:
+            if extension == ".tmp" or (extension == ".body" and f"{stem}.json" not in names):
                 os.remove(path)
-                os.remove(path[: -len(".json")] + ".body")
+            elif extension == ".json" and os.path.getmtime(path) < limit:
+                os.remove(path)
+                if f"{stem}.body" in names:
+                    os.remove(os.path.join(folder, f"{stem}.body"))
         except OSError:
             pass
 

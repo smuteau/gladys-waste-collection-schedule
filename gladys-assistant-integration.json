@@ -1699,10 +1699,10 @@
       "key": "language",
       "type": "select",
       "label": {
-        "en": "Language of the texts sent to scenes",
-        "fr": "Langue des textes envoyés aux scènes",
-        "de": "Sprache der an Szenen gesendeten Texte",
-        "es": "Idioma de los textos enviados a las escenas"
+        "en": "Language of the texts sent to scenes and of the waste types",
+        "fr": "Langue des textes envoyés aux scènes et des types de déchets",
+        "de": "Sprache der an Szenen gesendeten Texte und der Abfallarten",
+        "es": "Idioma de los textos enviados a las escenas y de los tipos de residuos"
       },
       "default": "en",
       "options": [
