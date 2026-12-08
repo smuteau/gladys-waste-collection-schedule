@@ -1,10 +1,11 @@
 // -----------------------------------------------------------------------------
 // Collection dates: what the sources return, made usable.
 //
-// A collection is `{ date: 'YYYY-MM-DD', type: 'Recycling', icon }`. The
-// renames and the hidden types of the configuration apply to every schedule
-// (like the `customize` of Home Assistant). Only a window around today is
-// kept: some sources return several years.
+// A collection is `{ date: 'YYYY-MM-DD', type: 'Recycling', icon }`, plus
+// `typeId` for a standard type of Waste Collection Schedule 3.0. The renames
+// and the hidden types of the configuration apply to every schedule (like the
+// `customize` of Home Assistant). Only a window around today is kept: some
+// sources return several years.
 // -----------------------------------------------------------------------------
 
 import { text } from './i18n.js';
@@ -13,12 +14,15 @@ import { addDays, daysBetween, isDate } from './time.js';
 export const HISTORY_DAYS = 35;
 export const HORIZON_DAYS = 400;
 const MAX_TYPE_LENGTH = 60;
+const MAX_TYPE_IDS = 50;
+const MAX_TYPE_NAMES = 8;
 
 /**
- * @description A stable key for a waste type, used in feature external ids.
- * Waste Collection Schedule gives no type identifier: the name is all there
- * is (a source renaming a type therefore gives a new feature).
- * @param {string} type - The waste type, as the source (or a rename) names it.
+ * @description A stable key for a waste type, used in external ids. Before
+ * Waste Collection Schedule 3.0 the name is all there is (renaming a type
+ * gives new ids); a standard type of 3.0 is keyed by its id, whatever the
+ * language or the rename.
+ * @param {string} type - The type id, else the name (as the source or a rename gives it).
  * @returns {string} `[a-z0-9_]`, at most 40 characters.
  */
 export function typeKey(type) {
@@ -42,13 +46,38 @@ export function typeKey(type) {
 }
 
 /**
+ * @description The names of the standard waste types of a fetch, kept clean.
+ * @param {*} value - `type_names` from the engine: `{ id: [names] }`.
+ * @returns {object} `{ id: [names] }`, strings only, bounded.
+ */
+export function cleanTypeNames(value) {
+  const result = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return result;
+  }
+  for (const [id, names] of Object.entries(value).slice(0, MAX_TYPE_IDS)) {
+    if (id && Array.isArray(names)) {
+      result[id.slice(0, MAX_TYPE_LENGTH)] = names
+        .filter((name) => typeof name === 'string' && name.trim())
+        .slice(0, MAX_TYPE_NAMES)
+        .map((name) => name.trim().slice(0, MAX_TYPE_LENGTH));
+    }
+  }
+  return result;
+}
+
+/**
  * @description Apply the configuration to the raw collections of a source.
- * @param {object[]} raw - `[{ date, type, icon }]` from the engine.
+ * A standard type of Waste Collection Schedule 3.0 also answers to its id and
+ * to its names in the languages of Gladys, so a rename or a hidden type keeps
+ * working when the language changes.
+ * @param {object[]} raw - `[{ date, type, icon, type_id }]` from the engine.
  * @param {{ renames: Map, hidden: Set }} customize - From config.js.
  * @param {string} today - `YYYY-MM-DD`.
+ * @param {object} [typeNames] - `{ id: [names] }` of the fetch (cleanTypeNames).
  * @returns {object[]} Valid, renamed, visible, unique collections, by date then type.
  */
-export function cleanCollections(raw, { renames, hidden }, today) {
+export function cleanCollections(raw, { renames, hidden }, today, typeNames = {}) {
   const from = addDays(today, -HISTORY_DAYS);
   const to = addDays(today, HORIZON_DAYS);
   const seen = new Set();
@@ -58,10 +87,18 @@ export function cleanCollections(raw, { renames, hidden }, today) {
     if (!original || !isDate(entry?.date) || entry.date < from || entry.date > to) {
       continue;
     }
-    if (hidden.has(original.toLowerCase())) {
+    const typeId =
+      typeof entry.type_id === 'string' && entry.type_id
+        ? entry.type_id.slice(0, MAX_TYPE_LENGTH)
+        : null;
+    const names = [original, ...(typeId ? [typeId, ...(typeNames?.[typeId] ?? [])] : [])].map(
+      (name) => name.toLowerCase(),
+    );
+    if (names.some((name) => hidden.has(name))) {
       continue;
     }
-    const type = (renames.get(original.toLowerCase()) ?? original).slice(0, MAX_TYPE_LENGTH);
+    const renamed = names.find((name) => renames.has(name));
+    const type = (renamed ? renames.get(renamed) : original).slice(0, MAX_TYPE_LENGTH);
     if (hidden.has(type.toLowerCase())) {
       continue;
     }
@@ -74,6 +111,7 @@ export function cleanCollections(raw, { renames, hidden }, today) {
       date: entry.date,
       type,
       icon: typeof entry.icon === 'string' ? entry.icon : null,
+      ...(typeId ? { typeId } : {}),
     });
   }
   return result.sort((a, b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type));

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { createServer } from 'node:http';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -287,15 +287,27 @@ test(
           ok: true,
           title: 'Pipeville',
           module: 'fake_pipeline_fr',
+          // A standard type comes with its id and its names in every language;
+          // a label the library does not know, or a name the source gave, alone.
           collections: [
-            { date: '2026-10-16', type: 'Ordures ménagères', icon: 'mdi:trash-can' },
-            { date: '2026-10-17', type: 'Recyclage', icon: 'mdi:recycle' },
+            {
+              date: '2026-10-16',
+              type: 'Ordures ménagères',
+              icon: 'mdi:trash-can',
+              type_id: 'general_waste',
+            },
+            { date: '2026-10-17', type: 'Recyclage', icon: 'mdi:recycle', type_id: 'recyclables' },
             {
               date: '2026-10-18',
               type: 'commune_name=Pipeville;numero_maison=3;rue=Rue Haute;secteur=nord',
               icon: null,
             },
+            { date: '2026-10-19', type: 'Bac gris', icon: null },
           ],
+          type_names: {
+            general_waste: ['General Waste', 'Ordures ménagères', 'Restmüll'],
+            recyclables: ['Recycling', 'Recyclage', 'Wertstoffe'],
+          },
         },
       );
       // By its module: the title of the class. English without a valid language.
@@ -395,6 +407,21 @@ test(
       await types('/page');
       assert.deepEqual(seen.slice(7), [null, null]);
       assert.equal(stored('.json').length, 1);
+      // What a killed process left (a temporary file, a body without its
+      // description) and a file unused for a month: swept at the next fetch.
+      writeFileSync(`${cache}/orphan.body`, 'x');
+      writeFileSync(`${cache}/orphan.json.tmp`, 'x');
+      writeFileSync(`${cache}/old.body`, 'x');
+      writeFileSync(`${cache}/old.json`, '{}');
+      const monthAgo = new Date(Date.now() - 31 * 86400 * 1000);
+      utimesSync(`${cache}/old.json`, monthAgo, monthAgo);
+      await types('/page');
+      assert.deepEqual(
+        readdirSync(cache)
+          .map((name) => name.replace(/^[0-9a-f]{64}/, 'key'))
+          .sort(),
+        ['key.body', 'key.json'],
+      );
     } finally {
       cleanup();
       server.close();

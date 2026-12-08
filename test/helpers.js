@@ -11,7 +11,7 @@ export const TZ = 'Europe/Paris';
 
 /**
  * @description A fake engine answering like python/bridge.py.
- * @param {object} answers - `source or town -> answer object | (args) => answer`.
+ * @param {object} answers - `source or town -> answer object | (args, request) => answer`.
  * @returns {object} The bridge, with `calls`.
  */
 export function fakeBridge(answers = {}) {
@@ -28,7 +28,9 @@ export function fakeBridge(answers = {}) {
       if (answer instanceof Error) {
         throw answer;
       }
-      return typeof answer === 'function' ? answer(args) : structuredClone(answer);
+      return typeof answer === 'function'
+        ? answer(args, { source, country, address, language })
+        : structuredClone(answer);
     },
     async search(query, limit) {
       calls.push({ command: 'search', query, limit });
