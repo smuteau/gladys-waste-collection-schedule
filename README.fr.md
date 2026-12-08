@@ -118,23 +118,23 @@ Un rappel est envoyé une fois par collecte, même après un redémarrage, jusqu
 
 ## Configuration
 
-| Champ                       | Type   | Défaut  | Signification                                                                                                                                         |
-| --------------------------- | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `house_1` … `house_3`       | select |         | maison de Gladys (`source: "houses"`) : donne son nom au calendrier et au widget ; deux calendriers d’une même maison ont la source entre parenthèses |
-| `country_1` … `country_3`   | select |         | pays de la bibliothèque, où la source est cherchée                                                                                                    |
-| `city_1` … `city_3`         | string |         | Commune : trouve la source quand Source est vide, et remplit son paramètre de commune                                                                 |
-| `postcode_1` … `postcode_3` | string |         | Code postal                                                                                                                                           |
-| `street_1` … `street_3`     | string |         | Rue                                                                                                                                                   |
-| `number_1` … `number_3`     | string |         | Numéro                                                                                                                                                |
-| `source_1` … `source_3`     | string |         | Source (facultatif) : titre d’une source ou nom de module, par ex. `Grand Besançon Métropole` ; vide, trouvée à partir de la commune                  |
-| `url_1` … `url_3`           | string |         | Lien ICS (facultatif) : seul, la source `ics`                                                                                                         |
-| `args_1` … `args_3`         | string |         | Paramètres avancés : `clé=valeur; clé=valeur` ; ils l’emportent sur les champs ci-dessus                                                              |
-| `rename`                    | string |         | `Original=Nouveau; …`                                                                                                                                 |
-| `hide`                      | string |         | `Type; Type`                                                                                                                                          |
-| `reminder_time`             | select | `19:00` | rappel du soir, de 16 h à 22 h ou `off`                                                                                                               |
-| `morning_time`              | select | `06:00` | rappel du matin, de 5 h à 10 h ou `off`                                                                                                               |
-| `refresh_hours`             | select | `12`    | mise à jour toutes les 6, 12 ou 24 heures, 2 jours ou 1 semaine                                                                                       |
-| `language`                  | select | `en`    | langue des textes envoyés aux scènes (noms par défaut, erreurs)                                                                                       |
+| Champ                       | Type   | Défaut  | Signification                                                                                                                                            |
+| --------------------------- | ------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `house_1` … `house_3`       | select |         | maison de Gladys (`source: "houses"`) : donne son nom au calendrier et au widget ; deux calendriers d’une même maison ont la source entre parenthèses    |
+| `country_1` … `country_3`   | select |         | pays de la bibliothèque, où la source est cherchée                                                                                                       |
+| `city_1` … `city_3`         | string |         | Commune : trouve la source quand Source est vide, et remplit son paramètre de commune                                                                    |
+| `postcode_1` … `postcode_3` | string |         | Code postal                                                                                                                                              |
+| `street_1` … `street_3`     | string |         | Rue                                                                                                                                                      |
+| `number_1` … `number_3`     | string |         | Numéro                                                                                                                                                   |
+| `source_1` … `source_3`     | string |         | Source (facultatif) : titre d’une source ou nom de module, par ex. `Grand Besançon Métropole` ; vide, trouvée à partir de la commune                     |
+| `url_1` … `url_3`           | string |         | Lien ICS (facultatif) : seul, la source `ics`                                                                                                            |
+| `args_1` … `args_3`         | string |         | Paramètres avancés : `clé=valeur; clé=valeur` ; ils l’emportent sur les champs ci-dessus                                                                 |
+| `rename`                    | string |         | `Original=Nouveau; …`                                                                                                                                    |
+| `hide`                      | string |         | `Type; Type`                                                                                                                                             |
+| `reminder_time`             | select | `19:00` | rappel du soir, de 16 h à 22 h ou `off`                                                                                                                  |
+| `morning_time`              | select | `06:00` | rappel du matin, de 5 h à 10 h ou `off`                                                                                                                  |
+| `refresh_hours`             | select | `12`    | mise à jour toutes les 6, 12 ou 24 heures, 2 jours ou 1 semaine ; chaque jour si un type de déchet n’a pas de date connue après la prochaine mise à jour |
+| `language`                  | select | `en`    | langue des textes envoyés aux scènes (noms par défaut, erreurs)                                                                                          |
 
 `name_1` … `name_3` ont quitté le formulaire au profit de la maison ; une ancienne configuration nomme encore ses calendriers avec.
 

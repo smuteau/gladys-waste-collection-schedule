@@ -282,6 +282,52 @@ test('a weekly refresh; a failing source is still tried again every day', async 
   }
 });
 
+test('a weekly refresh, but every day while a type has no date after the next update', async () => {
+  // A whole season, and a type whose season ended before the fetch.
+  let answer = {
+    ok: true,
+    title: 'Bordeaux Métropole',
+    collections: [
+      ...bordeauxCollections(),
+      { date: '2026-10-02', type: 'Déchets verts', icon: null },
+    ],
+  };
+  const { bridge, clock, app, cleanup } = await setup({
+    config: { ...CONFIG, refresh_hours: '168' },
+    answers: { opendata_bordeauxmetropole_fr: () => structuredClone(answer) },
+  });
+  const day = 24 * 60 * 60 * 1000;
+  const start = new Date('2026-10-15T08:00:00Z').getTime();
+  try {
+    for (let days = 1; days <= 6; days += 1) {
+      clock.set(start + days * day);
+      await app.tick();
+      assert.equal(bridge.calls.length, 1, `day ${days}`);
+    }
+    // Then only the next collection of each type, like some providers answer.
+    answer = {
+      ok: true,
+      title: 'Bordeaux Métropole',
+      collections: [
+        { date: '2026-10-23', type: 'Ordures ménagères', icon: null },
+        { date: '2026-11-13', type: 'Verre', icon: null },
+      ],
+    };
+    clock.set(start + 7 * day);
+    await app.tick();
+    assert.equal(bridge.calls.length, 2);
+    // The household waste would be missing for days after its last known date.
+    clock.set(start + 8 * day - 60 * 1000);
+    await app.tick();
+    assert.equal(bridge.calls.length, 2);
+    clock.set(start + 8 * day);
+    await app.tick();
+    assert.equal(bridge.calls.length, 3);
+  } finally {
+    cleanup();
+  }
+});
+
 test('the widget: valid content, bins, refresh button', async () => {
   const { fake, bridge, cleanup } = await setup();
   try {

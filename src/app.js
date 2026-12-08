@@ -34,8 +34,9 @@ const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const TICK_MS = MINUTE;
 const RETRY_BASE_MS = 15 * MINUTE;
-// A failing source is tried again at least once a day, whatever the period.
-const MAX_RETRY_MS = 24 * HOUR;
+// A failing source, or one whose dates run out before the next update, is
+// fetched again at least once a day, whatever the period.
+const AT_LEAST_DAILY_MS = 24 * HOUR;
 const WIDGET_REFRESH_SPACING_MS = 11 * 1000;
 const MAX_RAW = 3000;
 const MAX_MESSAGE = 1800;
@@ -294,11 +295,36 @@ export function createApp(
       const delay = Math.min(
         RETRY_BASE_MS * 2 ** Math.max(0, record.failures - 1),
         period,
-        MAX_RETRY_MS,
+        AT_LEAST_DAILY_MS,
       );
       return at - record.lastAttempt >= delay;
     }
-    return at - (record.fetchedAt ?? 0) >= period;
+    return at - (record.fetchedAt ?? 0) >= refreshPeriod(record, period);
+  };
+
+  /**
+   * A period over a day only while the dates last until the next update. A
+   * source giving only the next collection of a type is updated every day, or
+   * the reminders and the widget would miss that type for days. A type with no
+   * date left when it was fetched (a season over) does not count.
+   * @param {object} record - The slot in the store.
+   * @param {number} period - The configured period.
+   * @returns {number} The period to wait after the last fetch.
+   */
+  const refreshPeriod = (record, period) => {
+    if (period <= AT_LEAST_DAILY_MS || !record.fetchedAt) {
+      return period;
+    }
+    const fetchedOn = localClock(new Date(record.fetchedAt), timeZone).date;
+    const nextUpdate = localClock(new Date(record.fetchedAt + period), timeZone).date;
+    const lastOfType = new Map();
+    for (const { date, type } of cleanCollections(record.raw, config, fetchedOn)) {
+      if (date >= fetchedOn && date > (lastOfType.get(type) ?? '')) {
+        lastOfType.set(type, date);
+      }
+    }
+    const runsOut = [...lastOfType.values()].some((date) => date <= nextUpdate);
+    return runsOut || lastOfType.size === 0 ? AT_LEAST_DAILY_MS : period;
   };
 
   // --- Publishing --------------------------------------------------------------

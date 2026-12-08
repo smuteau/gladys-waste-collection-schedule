@@ -133,7 +133,7 @@ A reminder fires once per collection, even across restarts, up to 3 hours late i
 | `hide`                      | string |         | `Type; Type`                                                                                                                   |
 | `reminder_time`             | select | `19:00` | evening reminder, 16:00 to 22:00 or `off`                                                                                      |
 | `morning_time`              | select | `06:00` | morning reminder, 05:00 to 10:00 or `off`                                                                                      |
-| `refresh_hours`             | select | `12`    | update every 6, 12 or 24 hours, 2 days or 1 week                                                                               |
+| `refresh_hours`             | select | `12`    | update every 6, 12 or 24 hours, 2 days or 1 week; every day when a waste type has no known date after the next update          |
 | `language`                  | select | `en`    | language of the texts sent to scenes (default names, errors)                                                                   |
 
 `name_1` … `name_3` left the form for the house; an older configuration still names its schedules with it.

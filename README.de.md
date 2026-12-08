@@ -118,23 +118,23 @@ Eine Erinnerung kommt einmal pro Abholung, auch nach einem Neustart, bis zu 3 St
 
 ## Konfiguration
 
-| Feld                        | Typ    | Standard | Bedeutung                                                                                                                                |
-| --------------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `house_1` … `house_3`       | select |          | Haus von Gladys (`source: "houses"`): gibt Kalender und Widget seinen Namen; zwei Abfuhrpläne eines Hauses tragen die Quelle in Klammern |
-| `country_1` … `country_3`   | select |          | Land der Bibliothek, in dem die Quelle gesucht wird                                                                                      |
-| `city_1` … `city_3`         | string |          | Ort: findet die Quelle, wenn Quelle leer ist, und füllt ihren Ortsparameter                                                              |
-| `postcode_1` … `postcode_3` | string |          | Postleitzahl                                                                                                                             |
-| `street_1` … `street_3`     | string |          | Straße                                                                                                                                   |
-| `number_1` … `number_3`     | string |          | Hausnummer                                                                                                                               |
-| `source_1` … `source_3`     | string |          | Quelle (optional): Titel einer Quelle oder Modulname, z. B. `AWM München`; leer, über den Ort gefunden                                   |
-| `url_1` … `url_3`           | string |          | ICS-Link (optional): allein die Quelle `ics`                                                                                             |
-| `args_1` … `args_3`         | string |          | Erweiterte Parameter: `schlüssel=wert; schlüssel=wert`; sie haben Vorrang vor den Feldern oben                                           |
-| `rename`                    | string |          | `Original=Neu; …`                                                                                                                        |
-| `hide`                      | string |          | `Art; Art`                                                                                                                               |
-| `reminder_time`             | select | `19:00`  | Erinnerung am Abend, 16:00 bis 22:00 oder `off`                                                                                          |
-| `morning_time`              | select | `06:00`  | Erinnerung am Morgen, 05:00 bis 10:00 oder `off`                                                                                         |
-| `refresh_hours`             | select | `12`     | Aktualisierung alle 6, 12 oder 24 Stunden, 2 Tage oder 1 Woche                                                                           |
-| `language`                  | select | `en`     | Sprache der an Szenen gesendeten Texte (Standardnamen, Fehler)                                                                           |
+| Feld                        | Typ    | Standard | Bedeutung                                                                                                                                                 |
+| --------------------------- | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `house_1` … `house_3`       | select |          | Haus von Gladys (`source: "houses"`): gibt Kalender und Widget seinen Namen; zwei Abfuhrpläne eines Hauses tragen die Quelle in Klammern                  |
+| `country_1` … `country_3`   | select |          | Land der Bibliothek, in dem die Quelle gesucht wird                                                                                                       |
+| `city_1` … `city_3`         | string |          | Ort: findet die Quelle, wenn Quelle leer ist, und füllt ihren Ortsparameter                                                                               |
+| `postcode_1` … `postcode_3` | string |          | Postleitzahl                                                                                                                                              |
+| `street_1` … `street_3`     | string |          | Straße                                                                                                                                                    |
+| `number_1` … `number_3`     | string |          | Hausnummer                                                                                                                                                |
+| `source_1` … `source_3`     | string |          | Quelle (optional): Titel einer Quelle oder Modulname, z. B. `AWM München`; leer, über den Ort gefunden                                                    |
+| `url_1` … `url_3`           | string |          | ICS-Link (optional): allein die Quelle `ics`                                                                                                              |
+| `args_1` … `args_3`         | string |          | Erweiterte Parameter: `schlüssel=wert; schlüssel=wert`; sie haben Vorrang vor den Feldern oben                                                            |
+| `rename`                    | string |          | `Original=Neu; …`                                                                                                                                         |
+| `hide`                      | string |          | `Art; Art`                                                                                                                                                |
+| `reminder_time`             | select | `19:00`  | Erinnerung am Abend, 16:00 bis 22:00 oder `off`                                                                                                           |
+| `morning_time`              | select | `06:00`  | Erinnerung am Morgen, 05:00 bis 10:00 oder `off`                                                                                                          |
+| `refresh_hours`             | select | `12`     | Aktualisierung alle 6, 12 oder 24 Stunden, 2 Tage oder 1 Woche; täglich, wenn eine Abfallart nach der nächsten Aktualisierung keinen bekannten Termin hat |
+| `language`                  | select | `en`     | Sprache der an Szenen gesendeten Texte (Standardnamen, Fehler)                                                                                            |
 
 `name_1` … `name_3` sind zugunsten des Hauses aus dem Formular verschwunden; eine ältere Konfiguration benennt ihre Abfuhrpläne weiterhin damit.
 
