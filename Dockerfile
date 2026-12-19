@@ -19,8 +19,8 @@ FROM node:24-trixie-slim AS python
 
 # Upstream release. Updated by .github/workflows/wcs-update.yml (version and
 # checksum of the release archive together).
-ARG WCS_VERSION=2.37.2
-ARG WCS_SHA256=809ba5b00cf9635ad95db7b815828b9d667994a94788d1f885289755252d1d70
+ARG WCS_VERSION=3.0.0-beta.15
+ARG WCS_SHA256=7a67fe9a5834f203487666c89405b16fe8160d9a705f9f92117f998e297e3391
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates curl \

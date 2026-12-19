@@ -1,9 +1,11 @@
 # Runtime dependencies of the Waste Collection Schedule sources (the
 # `requirements` of its manifest.json, plus what its sources import).
 # Pinned: the image must build the same tomorrow. Dependabot updates them.
+Babel==2.19.0
 beautifulsoup4==4.15.0
 certifi==2026.11.20
 curl_cffi==0.17.1
+holidays==0.111
 icalendar==7.3.3
 icalevents==0.3.2
 jinja2==3.1.6
