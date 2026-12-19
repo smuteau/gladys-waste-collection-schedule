@@ -133,7 +133,7 @@ Un aviso se envía una vez por recogida, incluso tras un reinicio, hasta 3 horas
 | `hide`                      | string |             | `Tipo; Tipo`                                                                                                                                         |
 | `reminder_time`             | select | `19:00`     | aviso de la tarde, de 16:00 a 22:00 u `off`                                                                                                          |
 | `morning_time`              | select | `06:00`     | aviso de la mañana, de 05:00 a 10:00 u `off`                                                                                                         |
-| `refresh_hours`             | select | `12`        | actualización cada 6, 12 o 24 horas                                                                                                                  |
+| `refresh_hours`             | select | `12`        | actualización cada 6, 12 o 24 horas, 2 días o 1 semana; cada día si un tipo de residuo no tiene fecha conocida después de la próxima actualización   |
 | `language`                  | select | `en`        | idioma de los textos enviados a las escenas (nombres por defecto, errores) y, desde Waste Collection Schedule 3.0, de los tipos de residuos estándar |
 
 `name_1` … `name_3` salieron del formulario en favor de la casa; una configuración antigua sigue nombrando sus calendarios con ellos.

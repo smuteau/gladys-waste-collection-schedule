@@ -50,14 +50,14 @@ Some towns are served by an operator whose name differs from the town (a village
 
 ### Waste types, reminders and updates
 
-| Field                                                       | Default  | Use                                                                                                                             |
-| ----------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Rename                                                      | empty    | `Original=New` pairs separated by semicolons: `Tri sélectif=Yellow bin`                                                         |
-| Hide                                                        | empty    | types to ignore, separated by semicolons: `Christmas trees; Bulky waste`                                                        |
-| Evening reminder                                            | 19:00    | time of the "Waste collection tomorrow" triggers, or Off                                                                        |
-| Morning reminder                                            | 06:00    | time of the "Waste collection today" trigger, or Off                                                                            |
-| Update the dates every                                      | 12 hours | how often the sources are asked (6, 12 or 24 hours)                                                                             |
-| Language of the texts sent to scenes and of the waste types | English  | default schedule names, error messages in the scene variables; from Waste Collection Schedule 3.0, the standard waste types too |
+| Field                                                       | Default  | Use                                                                                                                                        |
+| ----------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rename                                                      | empty    | `Original=New` pairs separated by semicolons: `Tri sélectif=Yellow bin`                                                                    |
+| Hide                                                        | empty    | types to ignore, separated by semicolons: `Christmas trees; Bulky waste`                                                                   |
+| Evening reminder                                            | 19:00    | time of the "Waste collection tomorrow" triggers, or Off                                                                                   |
+| Morning reminder                                            | 06:00    | time of the "Waste collection today" trigger, or Off                                                                                       |
+| Update the dates every                                      | 12 hours | how often the sources are asked (6, 12 or 24 hours, 2 days or 1 week); every day when a waste type has no known date after the next update |
+| Language of the texts sent to scenes and of the waste types | English  | default schedule names, error messages in the scene variables; from Waste Collection Schedule 3.0, the standard waste types too            |
 
 Rename and hide apply to every schedule. From Waste Collection Schedule 3.0, the sources name the standard waste types in this language, and a rename or a hidden type matches them in any of the four languages. The calendar names use the language of each user.
 

@@ -92,7 +92,7 @@ test('configuration: slots, renames, reminder times, defaults', () => {
     hide: 'Sapins de Noël;  ;Encombrants',
     reminder_time: 'off',
     morning_time: '07:00',
-    refresh_hours: '24',
+    refresh_hours: '168',
     language: 'de',
   });
   // A source that is not a module is a title to search (bridge.py checks it).
@@ -156,7 +156,7 @@ test('configuration: slots, renames, reminder times, defaults', () => {
   assert.deepEqual([...config.hidden], ['sapins de noël', 'encombrants']);
   assert.equal(config.reminderMinutes, null);
   assert.equal(config.morningMinutes, 7 * 60);
-  assert.equal(config.refreshHours, 24);
+  assert.equal(config.refreshHours, 168);
   assert.equal(config.language, 'de');
 
   const defaults = normalizeConfig({});
