@@ -138,6 +138,15 @@
           }
         },
         {
+          "value": "Croatia",
+          "label": {
+            "en": "Croatia",
+            "fr": "Croatie",
+            "de": "Kroatien",
+            "es": "Croacia"
+          }
+        },
+        {
           "value": "Czech Republic",
           "label": {
             "en": "Czech Republic",
@@ -592,6 +601,15 @@
           }
         },
         {
+          "value": "Croatia",
+          "label": {
+            "en": "Croatia",
+            "fr": "Croatie",
+            "de": "Kroatien",
+            "es": "Croacia"
+          }
+        },
+        {
           "value": "Czech Republic",
           "label": {
             "en": "Czech Republic",
@@ -1037,6 +1055,15 @@
             "fr": "Canada",
             "de": "Kanada",
             "es": "Canadá"
+          }
+        },
+        {
+          "value": "Croatia",
+          "label": {
+            "en": "Croatia",
+            "fr": "Croatie",
+            "de": "Kroatien",
+            "es": "Croacia"
           }
         },
         {

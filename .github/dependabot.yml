@@ -52,6 +52,10 @@ updates:
       # accepts 3.x, or the image no longer builds.
       - dependency-name: python-dateutil
         update-types: ['version-update:semver-major']
+      # Waste Collection Schedule 3.0 requires holidays<0.110 (the
+      # `requirements` of its manifest.json): lift this with the library.
+      - dependency-name: holidays
+        versions: ['>=0.110']
 
   - package-ecosystem: github-actions
     directory: /
