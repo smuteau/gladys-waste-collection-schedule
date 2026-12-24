@@ -30,6 +30,13 @@ export function emptySlot() {
     language: null,
     // The names of the standard waste types of `raw` in every language.
     typeNames: {},
+    // Whether `raw` comes from a library with standard types (3.0), and its source.
+    standardTypes: false,
+    module: null,
+    // The names the waste types had before 3.0 (names.js): by label of the
+    // provider, then those still without a pair.
+    keptNames: {},
+    formerNames: [],
     error: null,
     failures: 0,
   };

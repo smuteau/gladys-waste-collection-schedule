@@ -41,12 +41,9 @@ test('standard waste types of 3.0: renames and hidden types by id or by any name
     { date: '2026-10-18', type: 'Ordures ménagères', icon: null },
   ];
   const clean = (renames, hidden) =>
-    cleanCollections(
-      raw,
-      { renames: new Map(renames), hidden: new Set(hidden) },
-      '2026-10-15',
+    cleanCollections(raw, { renames: new Map(renames), hidden: new Set(hidden) }, '2026-10-15', {
       typeNames,
-    );
+    });
   // The French name matches the German one through the names of its id; a
   // collection without an id only by its own name.
   assert.deepEqual(clean([['ordures ménagères', 'Bac gris']], ['glass']), [

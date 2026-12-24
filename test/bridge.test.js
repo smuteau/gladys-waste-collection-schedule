@@ -47,6 +47,7 @@ test(
         ok: true,
         title: 'Fake Town',
         module: 'fake_town',
+        standard_types: true,
         collections: [
           { date: '2026-10-16', type: 'Recycling', icon: 'mdi:recycle' },
           { date: '2026-10-19', type: 'Residual', icon: null },
@@ -289,6 +290,7 @@ test(
           module: 'fake_pipeline_fr',
           // A standard type comes with its id and its names in every language;
           // a label the library does not know, or a name the source gave, alone.
+          // `label` is what the provider calls it, when the source tells.
           collections: [
             {
               date: '2026-10-16',
@@ -296,7 +298,13 @@ test(
               icon: 'mdi:trash-can',
               type_id: 'general_waste',
             },
-            { date: '2026-10-17', type: 'Recyclage', icon: 'mdi:recycle', type_id: 'recyclables' },
+            {
+              date: '2026-10-17',
+              type: 'Recyclage',
+              icon: 'mdi:recycle',
+              type_id: 'recyclables',
+              label: 'Emballages',
+            },
             {
               date: '2026-10-18',
               type: 'commune_name=Pipeville;numero_maison=3;rue=Rue Haute;secteur=nord',
@@ -304,6 +312,7 @@ test(
             },
             { date: '2026-10-19', type: 'Bac gris', icon: null },
           ],
+          standard_types: true,
           type_names: {
             general_waste: ['General Waste', 'Ordures ménagères', 'Restmüll'],
             recyclables: ['Recycling', 'Recyclage', 'Wertstoffe'],

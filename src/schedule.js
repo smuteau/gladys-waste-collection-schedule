@@ -9,6 +9,7 @@
 // -----------------------------------------------------------------------------
 
 import { text } from './i18n.js';
+import { providerKey } from './names.js';
 import { addDays, daysBetween, isDate } from './time.js';
 
 export const HISTORY_DAYS = 35;
@@ -79,28 +80,42 @@ export function cleanTypeNames(value) {
  * @description Apply the configuration to the raw collections of a source.
  * A standard type of Waste Collection Schedule 3.0 also answers to its id and
  * to its names in the languages of Gladys, so a rename or a hidden type keeps
- * working when the language changes.
- * @param {object[]} raw - `[{ date, type, icon, type_id }]` from the engine.
+ * working when the language changes. A type that kept its former name
+ * (names.js) is that name only, as before 3.0: the renames, the hidden types
+ * and the event ids of the schedule were made for it, and several former names
+ * may share one standard type.
+ * @param {object[]} raw - `[{ date, type, icon, type_id, label }]` from the engine.
  * @param {{ renames: Map, hidden: Set }} customize - From config.js.
  * @param {string} today - `YYYY-MM-DD`.
- * @param {object} [typeNames] - `{ id: [names] }` of the fetch (cleanTypeNames).
+ * @param {object} [names] - The slot in the store, for its names.
+ * @param {object} [names.typeNames] - `{ id: [names] }` of the fetch (cleanTypeNames).
+ * @param {object} [names.keptNames] - Former name by providerKey (keepNames).
  * @returns {object[]} Valid, renamed, visible, unique collections, by date then type.
  */
-export function cleanCollections(raw, { renames, hidden }, today, typeNames = {}) {
+export function cleanCollections(
+  raw,
+  { renames, hidden },
+  today,
+  { typeNames = {}, keptNames = {} } = {},
+) {
   const from = addDays(today, -HISTORY_DAYS);
   const to = addDays(today, HORIZON_DAYS);
   const seen = new Set();
   const result = [];
   for (const entry of raw ?? []) {
-    const original = String(entry?.type ?? '').trim();
-    if (!original || !isDate(entry?.date) || entry.date < from || entry.date > to) {
+    if (!isDate(entry?.date) || entry.date < from || entry.date > to) {
+      continue;
+    }
+    const kept = keptNames[providerKey(entry)];
+    const original = kept ?? String(entry.type ?? '').trim();
+    if (!original) {
       continue;
     }
     const typeId =
-      typeof entry.type_id === 'string' && entry.type_id
+      !kept && typeof entry.type_id === 'string' && entry.type_id
         ? entry.type_id.slice(0, MAX_TYPE_LENGTH)
         : null;
-    const names = [original, ...(typeId ? [typeId, ...(typeNames?.[typeId] ?? [])] : [])].map(
+    const names = [original, ...(typeId ? [typeId, ...(typeNames[typeId] ?? [])] : [])].map(
       (name) => name.toLowerCase(),
     );
     if (names.some((name) => hidden.has(name))) {

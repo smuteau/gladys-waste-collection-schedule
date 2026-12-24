@@ -25,8 +25,9 @@ from waste_collection_schedule.waste_types import (
 class Collection:
     """A collection of a standard waste type, named in the display language."""
 
-    def __init__(self, date, waste_type, icon=None):
+    def __init__(self, date, waste_type, icon=None, original_label=None):
         self.date = date
+        self.original_label = original_label
         self.waste_type = waste_type
         self.icon = icon
         self._language = "en"
@@ -80,7 +81,7 @@ class Source(BaseSource):
         renamed["type"] = "Bac gris"
         return [
             Collection(datetime.date(2026, 10, 16), GENERAL_WASTE, "mdi:trash-can"),
-            Collection(datetime.date(2026, 10, 17), RECYCLABLES, "mdi:recycle"),
+            Collection(datetime.date(2026, 10, 17), RECYCLABLES, "mdi:recycle", "Emballages"),
             Collection(datetime.date(2026, 10, 18), preserved(described)),
             renamed,
         ]

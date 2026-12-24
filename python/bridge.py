@@ -10,8 +10,9 @@ Requests:
    "address": {"city", "postcode", "street", "number", "url"},
    "args": {"key": "value"}, "language": "fr"}
     -> {"ok": true, "title": "Bordeaux", "module": "opendata_bordeauxmetropole_fr",
+        "standard_types": true,
         "collections": [{"date": "2026-10-15", "type": "Recycling", "icon": "mdi:recycle",
-                         "type_id": "recyclables"}],
+                         "type_id": "recyclables", "label": "Emballages"}],
         "type_names": {"recyclables": ["Recycling", "Recyclage", "Wertstoffe", "Reciclaje"]}}
     The source is a module name, the title of an entry of sources.json, or
     empty (found from the town). The address fields go to the parameters of
@@ -21,7 +22,9 @@ Requests:
     waste types of a source are named in `language` (in English without one,
     or for a language the library lacks); such a type also comes with its id
     (`type_id`) and its names in the languages of Gladys (`type_names`), so
-    the integration can tell it whatever the language.
+    the integration can tell it whatever the language. `label` is what the
+    provider calls it (its name before 3.0), `standard_types` whether the
+    library has standard types at all (3.0).
   {"command": "search", "query": "bordeaux", "limit": 8}
     -> {"ok": true, "total": 3, "results": [{"title", "country", "module",
           "default_params", "params": [{"name", "required", "field", "label"}],
@@ -219,6 +222,9 @@ def fetch(request):
                         for name_language in GLADYS_LANGUAGES
                     )
                 )
+        label = str(getattr(entry, "original_label", None) or "").strip()
+        if label:
+            collection["label"] = label
         collections.append(collection)
     result = {
         "ok": True,
@@ -230,6 +236,8 @@ def fetch(request):
         "module": module_name,
         "collections": collections,
     }
+    if waste_types is not None:
+        result["standard_types"] = True
     if type_names:
         result["type_names"] = type_names
     return result

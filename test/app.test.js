@@ -506,6 +506,135 @@ test('Waste Collection Schedule 3.0: a new language keeps the events, renames an
   }
 });
 
+// A schedule set up with Waste Collection Schedule 2.x, then updated to 3.0:
+// what the same source answers before and after.
+const FORMER = {
+  ok: true,
+  title: 'Clisson',
+  module: 'clissonsevremaine_fr',
+  collections: [
+    { date: '2026-10-12', type: 'Emballages', icon: null },
+    { date: '2026-10-20', type: 'Ordures ménagères', icon: null },
+    { date: '2026-10-26', type: 'Emballages', icon: null },
+    { date: '2026-10-26', type: 'Papiers', icon: null },
+    { date: '2026-11-03', type: 'Ordures ménagères', icon: null },
+    { date: '2026-11-09', type: 'Emballages', icon: null },
+  ],
+};
+const STANDARD_NAMES = {
+  general_waste: ['General Waste', 'Ordures ménagères', 'Restmüll', 'Residuos'],
+  recyclables: ['Recycling', 'Recyclage', 'Wertstoffe', 'Reciclaje'],
+};
+const standard = (args, { language }) => {
+  const name = (id) => STANDARD_NAMES[id][['en', 'fr', 'de', 'es'].indexOf(language)];
+  const entry = (date, id, label) => ({ date, type: name(id), icon: null, type_id: id, label });
+  return {
+    ok: true,
+    title: 'Clisson',
+    module: 'clissonsevremaine_fr',
+    standard_types: true,
+    // Both labels of 26 October are one standard type.
+    collections: [
+      entry('2026-10-20', 'general_waste', 'Ordures ménagères'),
+      entry('2026-10-26', 'recyclables', 'Emballages'),
+      entry('2026-10-26', 'recyclables', 'Papiers'),
+      entry('2026-11-03', 'general_waste', 'Ordures ménagères'),
+      entry('2026-11-09', 'recyclables', 'Emballages'),
+      // A label the schedule did not have.
+      entry('2026-11-10', 'recyclables', 'Verre'),
+    ],
+    type_names: STANDARD_NAMES,
+  };
+};
+
+test('from 2.x to 3.0: the names, the event ids, the renames and the reminders stay', async () => {
+  let version = FORMER;
+  const answers = {
+    opendata_bordeauxmetropole_fr: (...input) =>
+      typeof version === 'function' ? version(...input) : structuredClone(version),
+  };
+  const config = { ...CONFIG, rename: 'Papiers=Bac bleu' };
+  const { fake, app, clock, store, cleanup } = await setup({ config, answers });
+  const events = (from) =>
+    eventsOf(fake, ':john:schedule-1')
+      .filter((event) => event.start >= from)
+      .map((event) => `${event.external_id.split(':').slice(-2).join(':')} ${event.name}`);
+  try {
+    const before = events('2026-10-20');
+    version = standard;
+    await app.refresh();
+    const after = events('2026-10-20');
+    assert.deepEqual(
+      after.filter((event) => !event.startsWith('2026-11-10')),
+      before,
+    );
+    assert.ok(after.includes('2026-10-26:emballages Emballages'));
+    assert.ok(after.includes('2026-10-26:bac_bleu Bac bleu'));
+    // The new label: the name and the id of the standard type.
+    assert.ok(after.includes('2026-11-10:recyclables Recyclage'));
+
+    // The pairs are in the state file: a second fetch, a new language.
+    assert.deepEqual(store.slot('1').keptNames, {
+      'label:ordures ménagères': 'Ordures ménagères',
+      'label:emballages': 'Emballages',
+      'label:papiers': 'Papiers',
+    });
+    await fake.configUpdated({ ...config, language: 'de' });
+    await app.tick();
+    assert.deepEqual(
+      events('2026-10-20'),
+      after.map((event) => event.replace('Recyclage', 'Wertstoffe')),
+    );
+
+    // The scenes get the name they filter on.
+    clock.set('2026-10-25T18:00:00Z');
+    await app.tick();
+    assert.deepEqual(
+      fake.sceneEvents
+        .filter((event) => event.key === 'waste_type_tomorrow')
+        .map((event) => event.data.waste_type),
+      ['Bac bleu', 'Emballages'],
+    );
+  } finally {
+    cleanup();
+  }
+});
+
+test('from 2.x to 3.0: another address drops the former names, a new schedule has none', async () => {
+  let version = FORMER;
+  const answer = (...input) =>
+    typeof version === 'function' ? version(...input) : structuredClone(version);
+  const config = { name_1: 'Maison', city_1: 'Clisson', language: 'fr' };
+  const { fake, app, store, cleanup } = await setup({
+    config,
+    answers: {
+      'Clisson': answer,
+      Gorges: answer,
+      Bordeaux: () => ({ ...standard([], { language: 'fr' }), module: 'other_fr' }),
+    },
+  });
+  const types = () =>
+    [...new Set(eventsOf(fake, ':john:schedule-1').map((event) => event.name))].sort();
+  try {
+    version = standard;
+    await app.refresh();
+    assert.ok(types().includes('Emballages'));
+    // Another town of the same provider: the same labels, the same names.
+    await fake.configUpdated({ ...config, city_1: 'Gorges' });
+    await app.tick();
+    assert.ok(types().includes('Emballages'));
+    await fake.configUpdated({ ...config, city_1: 'Bordeaux' });
+    await app.tick();
+    assert.deepEqual(types(), ['Ordures ménagères', 'Recyclage']);
+    assert.deepEqual(store.slot('1').keptNames, {});
+    await fake.configUpdated({ ...config, city_1: 'Clisson' });
+    await app.tick();
+    assert.deepEqual(types(), ['Ordures ménagères', 'Recyclage']);
+  } finally {
+    cleanup();
+  }
+});
+
 test('the form: a house names the schedule, the address reaches the engine', async () => {
   const config = {
     house_1: 'main-house',

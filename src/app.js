@@ -23,6 +23,7 @@ import { createCalendarSync } from './calendar.js';
 import { normalizeConfig } from './config.js';
 import { dueReminders, fetchFailedData, TRIGGERS } from './events.js';
 import { LANGUAGES, pick, t, text, truncate } from './i18n.js';
+import { keepNames } from './names.js';
 import { cleanCollections, cleanTypeNames, scheduleName, upcomingDays } from './schedule.js';
 import { localClock } from './time.js';
 import { ALL, buildUpcomingWidget, relativeDay, WIDGET_ACTIONS, WIDGET_KEY } from './widgets.js';
@@ -111,7 +112,7 @@ export function createApp(
 
   const collectionsOf = (slot, day = currentDay()) => {
     const record = store.slot(slot.slot);
-    return cleanCollections(record.raw, config, day, record.typeNames);
+    return cleanCollections(record.raw, config, day, record);
   };
 
   /** @param {string} language - Names in that language. */
@@ -223,14 +224,20 @@ export function createApp(
       logger.info(
         `schedule ${slot.slot} (${result.module ?? slot.source}): ${raw.length} collections`,
       );
-      return store.updateSlot(slot.slot, {
+      const fetched = {
         signature: slot.signature,
+        raw,
+        typeNames: cleanTypeNames(result.type_names),
+        standardTypes: result.standard_types === true,
+        module: typeof result.module === 'string' ? result.module : null,
+      };
+      return store.updateSlot(slot.slot, {
+        ...fetched,
+        ...keepNames(before, fetched),
         title: typeof result.title === 'string' ? result.title : null,
         fetchedAt: attempt,
         lastAttempt: attempt,
-        raw,
         language: config.language,
-        typeNames: cleanTypeNames(result.type_names),
         error: null,
         failures: 0,
       });
