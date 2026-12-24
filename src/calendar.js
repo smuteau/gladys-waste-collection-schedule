@@ -16,7 +16,7 @@
 // -----------------------------------------------------------------------------
 
 import { text, truncate } from './i18n.js';
-import { HISTORY_DAYS, HORIZON_DAYS, typeKey } from './schedule.js';
+import { hashOf, HISTORY_DAYS, HORIZON_DAYS, typeKey } from './schedule.js';
 import { addDays } from './time.js';
 
 export const MAX_EVENTS_PER_REQUEST = 500;
@@ -47,6 +47,33 @@ export function slotOfCalendar(gladys, user, externalId) {
 }
 
 /**
+ * @description The type key of each event, unique within its day: two types of
+ * a day may reduce to the same key (the standard type `paper` and a type
+ * renamed to "Paper"), and Gladys rejects a whole batch with a duplicate. The
+ * types keyed by their name come first and keep the plain key; the others get
+ * a suffix that depends on the type alone, never on the order of the source.
+ * @param {object[]} collections - Clean collections.
+ * @returns {Map<object, string>} The key of each collection.
+ */
+export function eventKeys(collections) {
+  const rank = ({ type, typeId }) => `${typeId ? 1 : 0}${typeId ?? type.toLowerCase()}`;
+  const keys = new Map();
+  const used = new Set();
+  for (const collection of [...collections].sort((a, b) => (rank(a) < rank(b) ? -1 : 1))) {
+    const { date, type, typeId } = collection;
+    const key = typeKey(typeId ?? type);
+    const candidates = [key, typeId ? `${key}_std` : `${key}_${hashOf(type.toLowerCase())}`];
+    for (let index = 2; candidates.every((name) => used.has(`${date}:${name}`)); index += 1) {
+      candidates.push(`${candidates[1]}_${index}`);
+    }
+    const free = candidates.find((name) => !used.has(`${date}:${name}`));
+    used.add(`${date}:${free}`);
+    keys.set(collection, free);
+  }
+  return keys;
+}
+
+/**
  * @description The events of a schedule for a user.
  * @param {object} gladys - SDK client.
  * @param {string} user - User selector.
@@ -54,9 +81,10 @@ export function slotOfCalendar(gladys, user, externalId) {
  * @returns {object[]} Calendar events.
  */
 export function buildEvents(gladys, user, schedule) {
+  const keys = eventKeys(schedule.collections);
   return schedule.collections.map((collection) => ({
     external_id: gladys.externalId(
-      `${user}:s${schedule.slot}:${collection.date}:${typeKey(collection.typeId ?? collection.type)}`,
+      `${user}:s${schedule.slot}:${collection.date}:${keys.get(collection)}`,
     ),
     name: truncate(collection.type, 200),
     start: collection.date,

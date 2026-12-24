@@ -38,11 +38,20 @@ export function typeKey(type) {
     return slug;
   }
   // A type written only with characters that do not reduce to ASCII.
+  return `type_${hashOf(type)}`;
+}
+
+/**
+ * @description A short, stable hash of a text (not cryptographic).
+ * @param {string} value - The text.
+ * @returns {string} `[a-z0-9]`, at most 7 characters.
+ */
+export function hashOf(value) {
   let hash = 0;
-  for (const char of String(type)) {
+  for (const char of String(value)) {
     hash = (hash * 31 + char.codePointAt(0)) >>> 0;
   }
-  return `type_${hash.toString(36)}`;
+  return hash.toString(36);
 }
 
 /**

@@ -317,6 +317,43 @@ test('calendar: events per collection, windows of at most 500 events', () => {
   assert.deepEqual(splitWindow([], 'a', 'b'), [{ from: 'a', to: 'b', events: [] }]);
 });
 
+test('calendar: two types of a day with the same key get distinct, stable ids', () => {
+  const gladys = createFakeGladys();
+  const raw = [
+    { date: '2026-10-16', type: 'Papier', icon: null, type_id: 'paper' },
+    { date: '2026-10-16', type: 'PAP', icon: null },
+    { date: '2026-10-16', type: 'Papier/Karton', icon: null },
+    { date: '2026-10-16', type: 'Papier Karton', icon: null },
+    { date: '2026-10-17', type: 'Papier', icon: null, type_id: 'paper' },
+  ];
+  const idsOf = (list) =>
+    Object.fromEntries(
+      buildEvents(gladys, 'john', {
+        slot: '1',
+        name: 'Home',
+        collections: cleanCollections(
+          list,
+          { renames: new Map([['pap', 'Paper']]), hidden: new Set() },
+          '2026-10-15',
+        ),
+      }).map((event) => [
+        `${event.start} ${event.name}`,
+        event.external_id.split(':').slice(-1)[0],
+      ]),
+    );
+  const ids = idsOf(raw);
+  // The type keyed by its name keeps the key it always had.
+  assert.equal(ids['2026-10-16 Paper'], 'paper');
+  assert.equal(ids['2026-10-16 Papier'], 'paper_std');
+  assert.equal(ids['2026-10-16 Papier Karton'], 'papier_karton');
+  assert.match(ids['2026-10-16 Papier/Karton'], /^papier_karton_[a-z0-9]+$/);
+  // Alone on its day: the plain key.
+  assert.equal(ids['2026-10-17 Papier'], 'paper');
+  assert.equal(new Set(Object.values(ids)).size, 4);
+  // Whatever the order of the source.
+  assert.deepEqual(idsOf([...raw].reverse()), ids);
+});
+
 test('reminders: one per day and schedule, one per waste type', () => {
   const schedules = [
     {
