@@ -635,6 +635,58 @@ test('from 2.x to 3.0: another address drops the former names, a new schedule ha
   }
 });
 
+test('language of Gladys: from the first user of the calendar, then kept', async () => {
+  const accounts = [];
+  const { language: _, ...config } = CONFIG;
+  const { fake, bridge, app, store, cleanup } = await setup({
+    config: { ...config, language: 'auto' },
+    fake: { calendarAccounts: accounts },
+  });
+  try {
+    // Nobody enabled the calendar: English, for now.
+    assert.equal(bridge.calls.at(-1).language, 'en');
+    assert.equal(store.language(), null);
+    fake.calendarAccounts.push({ user: { selector: 'li', language: 'zh' }, config: {} }, JOHN);
+    await fake.calendarAccountUpdated('john');
+    await app.tick();
+    assert.equal(bridge.calls.length, 2);
+    assert.equal(bridge.calls.at(-1).language, 'fr');
+    // The users change, the names do not.
+    fake.calendarAccounts.splice(0, 2, { user: { selector: 'jane', language: 'de' }, config: {} });
+    await fake.calendarAccountUpdated('jane');
+    await fake.configUpdated({ ...config, language: 'auto' });
+    await app.tick();
+    assert.equal(bridge.calls.length, 2);
+    assert.equal(store.language(), 'fr');
+    // A language chosen in the form wins.
+    await fake.configUpdated({ ...config, language: 'es' });
+    await app.tick();
+    assert.equal(bridge.calls.at(-1).language, 'es');
+  } finally {
+    cleanup();
+  }
+});
+
+test('the English stored by the older versions becomes the language of Gladys, once', async () => {
+  const { fake, gladys, bridge, app, cleanup } = await setup({
+    config: { ...CONFIG, language: 'en' },
+  });
+  try {
+    assert.equal(fake.config.language, 'auto');
+    assert.equal(bridge.calls.at(-1).language, 'fr');
+    // English chosen since then is a choice, also after a reconnection.
+    await fake.configUpdated({ ...CONFIG, language: 'en' });
+    await app.tick();
+    assert.equal(bridge.calls.at(-1).language, 'en');
+    await gladys.connect();
+    await app.tick();
+    assert.equal(fake.config.language, 'en');
+    assert.equal(bridge.calls.at(-1).language, 'en');
+  } finally {
+    cleanup();
+  }
+});
+
 test('the form: a house names the schedule, the address reaches the engine', async () => {
   const config = {
     house_1: 'main-house',

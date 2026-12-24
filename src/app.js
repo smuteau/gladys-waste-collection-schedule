@@ -20,7 +20,7 @@ import { logger as sdkLogger } from '@gladysassistant/integration-sdk';
 import { drawBin, familyOfImageKey } from './bins.js';
 import { BridgeError } from './bridge.js';
 import { createCalendarSync } from './calendar.js';
-import { normalizeConfig } from './config.js';
+import { AUTO, normalizeConfig } from './config.js';
 import { dueReminders, fetchFailedData, TRIGGERS } from './events.js';
 import { LANGUAGES, pick, t, text, truncate } from './i18n.js';
 import { keepNames } from './names.js';
@@ -55,7 +55,8 @@ export function createApp(
   gladys,
   { bridge, store, now = () => new Date(), timeZone, sleep, logger = sdkLogger },
 ) {
-  let config = normalizeConfig(gladys.config ?? {});
+  // Its `language` is always a real one: `auto` is resolved (readConfig).
+  let config = withLanguage(normalizeConfig(gladys.config ?? {}), store.language());
   let today = null;
   let timer = null;
   let ticking = null;
@@ -68,6 +69,52 @@ export function createApp(
 
   const clock = () => localClock(now(), timeZone);
   const currentDay = () => clock().date;
+
+  // --- Language -------------------------------------------------------------------
+
+  /**
+   * The language of Gladys: the one of the first user who enabled the calendar
+   * (the host API gives no other). Kept once known: the names must not change
+   * when the users do. English until then.
+   */
+  const gladysLanguage = async () => {
+    if (!store.language()) {
+      const accounts = (await safely(() => gladys.getCalendarAccounts())) ?? [];
+      const language = accounts
+        .map((account) => account.user?.language)
+        .find((candidate) => LANGUAGES.includes(candidate));
+      if (language) {
+        logger.info(`language of Gladys: ${language}`);
+        store.setLanguage(language);
+      }
+    }
+    return store.language();
+  };
+
+  const readConfig = async (raw) => {
+    const next = normalizeConfig(raw ?? {});
+    return withLanguage(next, next.language === AUTO ? await gladysLanguage() : null);
+  };
+
+  /**
+   * `en` was the default before `auto`, and Gladys saves the defaults with the
+   * form: once, a stored `en` becomes `auto`. Chosen again, it stays.
+   */
+  const moveToAutoLanguage = async (raw) => {
+    if (store.languageMoved()) {
+      return raw;
+    }
+    if (raw?.language === 'en') {
+      try {
+        await gladys.setConfig({ language: AUTO });
+      } catch (error) {
+        logger.warn(`language: ${error.message}`);
+        return raw;
+      }
+    }
+    store.markLanguageMoved();
+    return raw?.language === 'en' ? { ...raw, language: AUTO } : raw;
+  };
 
   // --- Names ----------------------------------------------------------------------
 
@@ -551,7 +598,7 @@ export function createApp(
   // --- Handlers ------------------------------------------------------------------------
 
   gladys.on('connected', async () => {
-    config = normalizeConfig(gladys.config ?? {});
+    config = await readConfig(await moveToAutoLanguage(gladys.config));
     dropRemovedSlots();
     await loadHouses();
     logger.info(`connected, ${config.slots.length} schedule(s)`);
@@ -563,7 +610,7 @@ export function createApp(
   });
 
   gladys.onConfigUpdated(async (raw) => {
-    config = normalizeConfig(raw ?? {});
+    config = await readConfig(raw);
     dropRemovedSlots();
     // A house may have been added or renamed since the connection.
     await loadHouses();
@@ -573,7 +620,13 @@ export function createApp(
   });
 
   gladys.onCalendarAccountUpdated(async (userSelector) => {
+    // The first user of the calendar tells the language of Gladys.
+    if (config.autoLanguage) {
+      const language = await gladysLanguage();
+      config = withLanguage(config, language);
+    }
     await calendarSync.syncUser(userSelector);
+    tick();
   });
 
   gladys.onWidgetGet(WIDGET_KEY, async ({ settings }) =>
@@ -707,6 +760,17 @@ export function createApp(
     /** For the tests: what the next collection is. */
     nextCollection: (wasteType) => nextCollection(config.slots, wasteType),
   };
+}
+
+/**
+ * @description Replace `auto` by the language of Gladys.
+ * @param {object} config - From normalizeConfig (or already resolved).
+ * @param {string|null} language - The language of Gladys, null while unknown.
+ * @returns {object} The configuration, `autoLanguage` telling where it comes from.
+ */
+function withLanguage(config, language) {
+  const autoLanguage = config.autoLanguage || config.language === AUTO;
+  return autoLanguage ? { ...config, autoLanguage, language: language ?? 'en' } : config;
 }
 
 // The form field of each kind of parameter (python/bridge.py FIELD_PARAMS).

@@ -1731,8 +1731,17 @@
         "de": "Sprache der an Szenen gesendeten Texte und der Abfallarten",
         "es": "Idioma de los textos enviados a las escenas y de los tipos de residuos"
       },
-      "default": "en",
+      "default": "auto",
       "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic (language of Gladys)",
+            "fr": "Automatique (langue de Gladys)",
+            "de": "Automatisch (Sprache von Gladys)",
+            "es": "Automático (idioma de Gladys)"
+          }
+        },
         {
           "value": "en",
           "label": {

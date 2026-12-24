@@ -160,7 +160,7 @@ test('configuration: slots, renames, reminder times, defaults', () => {
   assert.equal(defaults.reminderMinutes, 19 * 60);
   assert.equal(defaults.morningMinutes, 6 * 60);
   assert.equal(defaults.refreshHours, 12);
-  assert.equal(defaults.language, 'en');
+  assert.equal(defaults.language, 'auto');
   assert.deepEqual(defaults.slots, []);
 });
 
@@ -405,6 +405,24 @@ test('state file: saved, reloaded, fired events forgotten after a week', () => {
 
     writeFileSync(path, '{broken');
     assert.deepEqual(createStore(path).slots(), []);
+  } finally {
+    cleanup();
+  }
+});
+
+test('state file: a file from before the language is read, the language kept', () => {
+  const { path, cleanup } = tempStore();
+  try {
+    writeFileSync(path, JSON.stringify({ version: 1, slots: { 1: { raw: [] } }, fired: {} }));
+    const store = createStore(path);
+    assert.equal(store.language(), null);
+    assert.equal(store.languageMoved(), false);
+    store.setLanguage('fr');
+    store.markLanguageMoved();
+    const reloaded = createStore(path);
+    assert.equal(reloaded.language(), 'fr');
+    assert.equal(reloaded.languageMoved(), true);
+    assert.deepEqual(reloaded.slots(), ['1']);
   } finally {
     cleanup();
   }

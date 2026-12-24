@@ -3,6 +3,8 @@
 // (the only writable place of the container):
 //   - per schedule slot: the raw collections of the last successful fetch,
 //     what they were fetched with, and the last error;
+//   - the language of Gladys, once a user of the calendar told it: the names
+//     do not change when the users do;
 //   - the scene events already fired (a restart at 19:30 does not remind the
 //     same collection twice).
 // Raw collections are kept before the renames: a new rename applies without
@@ -49,11 +51,11 @@ export function emptySlot() {
  * @returns {object} The store.
  */
 export function createStore(path = `${process.env.WCS_DATA_DIR || '/data'}/state.json`, logger) {
-  let state = { version: VERSION, slots: {}, fired: {} };
+  let state = { version: VERSION, slots: {}, fired: {}, language: null, languageMoved: false };
   try {
     const loaded = JSON.parse(readFileSync(path, 'utf8'));
     if (loaded?.version === VERSION) {
-      state = { version: VERSION, slots: loaded.slots ?? {}, fired: loaded.fired ?? {} };
+      state = { ...state, ...loaded, slots: loaded.slots ?? {}, fired: loaded.fired ?? {} };
     }
   } catch (error) {
     if (error.code !== 'ENOENT') {
@@ -104,6 +106,24 @@ export function createStore(path = `${process.env.WCS_DATA_DIR || '/data'}/state
     /** @returns {string[]} Slots with a record. */
     slots() {
       return Object.keys(state.slots);
+    },
+    /** @returns {string|null} The language of Gladys, null while unknown. */
+    language() {
+      return state.language;
+    },
+    /** @param {string} language - The language of Gladys, from now on. */
+    setLanguage(language) {
+      state.language = language;
+      save();
+    },
+    /** @returns {boolean} Whether the `en` stored by the older versions was handled. */
+    languageMoved() {
+      return state.languageMoved;
+    },
+    /** From now on, a configured `en` is the choice of the user. */
+    markLanguageMoved() {
+      state.languageMoved = true;
+      save();
     },
     /**
      * @param {string} key - Event identity.

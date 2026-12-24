@@ -10,6 +10,7 @@ import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
 import { ACTIONS, createApp, SCENE_ACTIONS } from '../src/app.js';
 import {
   ADDRESS_FIELDS,
+  AUTO,
   DEFAULT_MORNING,
   DEFAULT_REFRESH_HOURS,
   DEFAULT_REMINDER,
@@ -89,7 +90,7 @@ test('configuration keys of the code are declared, with the same choices', () =>
   assert.deepEqual(values('reminder_time'), [...REMINDER_TIMES, OFF]);
   assert.deepEqual(values('morning_time'), [...MORNING_TIMES, OFF]);
   assert.deepEqual(values('refresh_hours'), REFRESH_HOURS);
-  assert.deepEqual(values('language'), LANGUAGES);
+  assert.deepEqual(values('language'), [AUTO, ...LANGUAGES]);
   assert.equal(fields.reminder_time.default, DEFAULT_REMINDER);
   assert.equal(fields.morning_time.default, DEFAULT_MORNING);
   assert.equal(fields.refresh_hours.default, String(DEFAULT_REFRESH_HOURS));

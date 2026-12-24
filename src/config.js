@@ -25,6 +25,8 @@ export const MORNING_TIMES = ['05:00', '06:00', '07:00', '08:00', '09:00', '10:0
 export const DEFAULT_REMINDER = '19:00';
 export const DEFAULT_MORNING = '06:00';
 export const OFF = 'off';
+// The language of Gladys, resolved by the app from the users of the calendar.
+export const AUTO = 'auto';
 
 export const ADDRESS_FIELDS = ['city', 'postcode', 'street', 'number', 'url'];
 const MAX_TEXT = 300;
@@ -143,7 +145,7 @@ export function normalizeConfig(raw = {}) {
       signature: JSON.stringify([source, country, address, args]),
     });
   }
-  const language = LANGUAGES.includes(raw.language) ? raw.language : 'en';
+  const language = LANGUAGES.includes(raw.language) ? raw.language : AUTO;
   const refresh = REFRESH_HOURS.includes(String(raw.refresh_hours))
     ? Number(raw.refresh_hours)
     : DEFAULT_REFRESH_HOURS;

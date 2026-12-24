@@ -49,6 +49,8 @@ python/check_sources.py      smoke test: every bundled source imports (CI, wcs-u
 src/config.js                config_schema -> slots (house, country, address, source, advanced
                              key=value arguments), renames
 src/schedule.js              collections: window, renames, hidden types, next ones, type keys
+src/names.js                 waste type names from before Waste Collection Schedule 3.0, kept
+                             (label of the provider, names of the standard type, then dates)
 src/store.js                 /data/state.json: raw dates per slot, errors, reminders fired
 src/calendar.js              one calendar per slot and user, windows of 500 events
 src/events.js                reminders (collection_tomorrow / waste_type_tomorrow / collection_today)
@@ -117,6 +119,12 @@ src/time.js                  calendar dates in the timezone of the house (TZ)
   id, renames and hidden types match the id or any of the names, so a
   change of language keeps them. A type the library does not know has no
   id (its label is the same in every language).
+- A schedule set up before 3.0 keeps its former type names (`keptNames` in the
+  state file, by label of the provider, never by standard type: several former
+  names may share one). A kept name answers to that name only and its event ids
+  use it. Two types of a day may still have the same key: `eventKeys` in
+  src/calendar.js keeps the external ids distinct (Gladys rejects the whole
+  batch otherwise).
 - Waste Collection Schedule 3.0 sources are `BaseSource` classes: their
   parameters are the `PARAMS` of the imported class (no `__init__`
   signature), their metadata (TITLE…) is on the class. Tell them apart with
