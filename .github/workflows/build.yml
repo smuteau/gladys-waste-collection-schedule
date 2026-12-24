@@ -104,7 +104,10 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY,,}:${VERSION}"
           # A label value is one line: compact JSON, docker_image on this build.
           manifest="$(jq -c --arg image "$image" '.docker_image = $image' gladys-assistant-integration.json)"
-          echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
+          # build-push-action reads its labels as CSV: without the quotes, the
+          # ones of the JSON are lost and Gladys refuses the manifest.
+          label="io.gladysassistant.manifest=${manifest}"
+          echo "label=\"${label//\"/\"\"}\"" >> "$GITHUB_OUTPUT"
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
@@ -129,7 +132,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: |
             ${{ steps.meta.outputs.labels }}
-            io.gladysassistant.manifest=${{ steps.manifest.outputs.manifest }}
+            ${{ steps.manifest.outputs.label }}
 
       - name: Build summary
         env:
